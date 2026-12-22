@@ -66,7 +66,7 @@ function init(){if(ready)return ready;ready=new Promise(res=>{let n=0;(function 
 const TS=()=>firebase.database.ServerValue.TIMESTAMP;
 function mkRoom(name){
  const key=String(name).replace(/[.#$\[\]\/]/g,'_');
- const base=db.ref('salas/'+key),me=base.child('peers/'+myId);
+ const base=db.ref('salas/'+(window.__fbNS||'b')+'_'+key),me=base.child('peers/'+myId);
  try{me.onDisconnect().remove()}catch(e){}
  let cur={},last=0,pend=null,left=false;const offs=[];
  function flush(){pend=null;last=Date.now();if(left)return;me.set({p:cur,t:TS()}).catch(()=>{})}
