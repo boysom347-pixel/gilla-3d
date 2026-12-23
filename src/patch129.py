@@ -27,5 +27,6 @@ rep("'🐒 EL ÚLTIMO MONO · Capítulo 3: El cumpleaños de Kiko']","'🐒 EL �
 rep("56,57,58,59,60,61,62,63,64,65].includes","56,57,58,59,60,61,62,63,64,65,66].includes")
 rep("[63,64,65]]","[63,64,65,66]]")
 rep("if(!was&&!obsCat.some(q=>q.n==='El Piñatón'))","if(!was)s8dObs();if(!was&&!obsCat.some(q=>q.n==='El Piñatón'))")
+rep("['lms',typeof S8A_LMS!=='undefined'?S8A_LMS:'']","['lms',typeof S8A_LMS!=='undefined'?S8A_LMS:''],['drl',typeof S8D_DRL!=='undefined'?S8D_DRL:'']")
 open(p,'w').write(h)
 open('/home/claude/game2.js','w').write(re.findall(r'<script>(.*?)</script>',h,re.S)[0])

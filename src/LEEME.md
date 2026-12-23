@@ -14,6 +14,7 @@
 - `patch124.py`: escribe `index.html` (Braulio, GitHub). `patch126.py`: escribe `juego/index.html` (juego completo, GitHub).
 - `t7/s8c.js`: Temporada 8 cap. 3 "El cumpleaños de Kiko" (chapPick 65). `t7/vr.js` + `t7/vrbody.js`: modo VR (Meta Quest).
 - `t7/s8d.js` + `patch129.py`: Temporada 8 cap. 4 "Sangre negra" (chapPick 66): laboratorio, El Derrame, Coco jefe, 2 finales, punto de control antes del jefe.
+- `t7/drl.js` + `patch130.py`: canción "Drill Chase Theme" (GILLA UST) de todo el cap. 4 de la T8; solo va en `juego/` (GitHub) porque en Claude no cabe.
 - `t7/fb.js`: multijugador con Firebase (proyecto gilla-3d-cd766). `t7/mp.js`, `t7/mp2.js`: sincronización.
 - `test.js`: simulador en Node (`PRE="..." CAP65=1 SIMT=60 node test.js`). `BOTF=src/bot-s8d.js SIMT=420 node test.js mono lives` juega solo todo el cap. 4 de la T8 (`PRE="globalThis.__CH=1"` para el otro final).
 
