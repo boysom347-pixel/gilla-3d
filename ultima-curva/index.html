@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Última Curva</title>
+<meta name="claude:search" content="Videojuego de carreras de coches en 3D, estilo arcade. Se elige entre once coches detallados (superdeportivo, muscle clásico, rally, monoplaza, stock car, GT3, fórmula clásico, japonés de los 90, sedán deportivo, eléctrico e hiperauto), se pintan con colores, diseño y número, y se corre contra cinco rivales en tres pistas: costa mexicana al atardecer, cañón desértico y ciudad de noche con piso mojado. Tiene nitro, derrapes, rebufo, copa de tres carreras, multijugador en línea por salas con código y controles táctiles y de teclado.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,800;1,900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#17181c;--pap:#f6f4ec;--red:#e8242b;--sol:#ffb300}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--ink);font:500 18px/1.3 "Barlow Condensed","Arial Narrow",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;padding:0 14px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+h1,h2,.big{font-weight:900;font-style:italic;line-height:.92;margin:0}
+.kerb{height:12px;background:repeating-linear-gradient(115deg,var(--red) 0 26px,#fff 26px 52px)}
+.pri{background:var(--red);color:#fff;font-weight:800;font-style:italic;font-size:26px;min-height:56px}
+.sec{background:var(--ink);color:#fff;font-weight:700}
+#app{position:fixed;left:0;top:0;width:100%;height:100%;container-type:size;overflow:hidden}
+#app.rot{width:100vh;height:100vw;width:100dvh;height:100dvw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}
+.rot .pg,.rot #cl,.rot .dlg{touch-action:pan-x pan-y}
+[data-gir]{display:none}.vert [data-gir]{display:block}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="gl" aria-label="Vista 3D de la carrera"></canvas>
+
+<!-- MENÚ -->
+<style>
+#menu{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
+#menu>*{pointer-events:auto}
+#ttl{pointer-events:none!important;padding:16px 18px;color:#fff;text-shadow:0 2px 14px #0009}
+#ttl h1{font-size:clamp(46px,14cqw,64px)}
+#ttl button{pointer-events:auto;margin-top:10px;text-shadow:none}
+#sheet{background:var(--pap);display:flex;flex-direction:column;max-height:56%}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--ink);color:#fff}
+#tabs button{font-weight:700;font-size:19px}#tabs button[aria-selected=true]{background:var(--pap);color:var(--ink)}
+.pg{padding:12px 16px 4px;overflow-y:auto;touch-action:pan-y;flex:1}
+.pg h2{font-size:32px}.pg p{margin:0}.pg label,.lb{display:block;font-weight:700;margin:10px 0 6px}
+#pick{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;text-align:center}
+#pick button{background:var(--ink);color:#fff;font-size:26px;padding:0;height:52px}
+#cl{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;margin:10px -16px 0;padding:0 16px 4px;scrollbar-width:none}#cl .chip{flex:none;white-space:nowrap;padding:0 13px}
+#stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin:12px 0 8px}
+#stats b{display:block;height:9px;background:#d9d5c7}#stats i{display:block;height:100%;background:var(--red)}
+.row{display:flex;gap:6px;flex-wrap:wrap}.sws{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.sw{padding:0;min-height:44px;background:var(--c);border:2px solid #0003}.sw[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:-1px;border-color:#fff}
+.chip{background:#e2decf;font-weight:700;flex:1 0 auto;padding:0 9px}.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+#num{display:flex;align-items:center;gap:8px}#num b{font:italic 900 34px/1 "Barlow Condensed",sans-serif;width:52px;text-align:center}#num button{background:var(--ink);color:#fff;font-size:24px;width:48px;padding:0}
+.trk{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:center;width:100%;text-align:left;padding:7px 12px;margin-bottom:6px;background:#e2decf}
+.trk svg{width:58px;height:58px;color:var(--c)}.trk span{font-size:16px;line-height:1.2}.trk b{display:block;font-weight:900;font-style:italic;font-size:24px;line-height:1}.trk em{display:block;font-style:normal;font-weight:700}
+.trk[aria-pressed=true]{background:var(--c);color:#fff}.trk[aria-pressed=true] svg{color:#fff}
+#cta{display:grid;grid-auto-flow:column;grid-auto-columns:auto;grid-template-columns:1fr;gap:8px;padding:8px 16px max(14px,env(safe-area-inset-bottom))}#cta .sec{font-size:20px}.onl{background:#1557c9}
+@container (min-aspect-ratio:9/10){#menu{flex-direction:column;width:min(400px,48cqw);justify-content:flex-start;background:var(--pap)}#ttl{background:var(--red);text-shadow:none;padding:12px 18px}#ttl{display:flex;justify-content:space-between;align-items:center;gap:8px}#ttl button{margin:0;flex:none;font-size:16px;padding:0 10px}#ttl h1{font-size:clamp(34px,8cqh,58px)}#menu>.kerb{display:none}#sheet{flex:1;max-height:none;min-height:0}#cta{border-top:2px solid #d9d5c7}}
+@container (min-aspect-ratio:9/10) and (min-height:520px){#stats{grid-template-columns:1fr;gap:12px;margin:18px 0}#stats b{height:16px}}
+@container (max-height:480px){#ttl{padding:6px 14px}#ttl h1{font-size:30px;white-space:nowrap}#ttl button{font-size:15px}.pg{padding-top:6px}#pick button{height:44px}#cl{margin-top:6px}#tabs button{min-height:40px}.pri{min-height:48px}}
+</style>
+<div id="menu" hidden>
+  <header id="ttl"><h1>Última Curva</h1><button class="sec" data-gir></button></header>
+  <section id="sheet">
+    <div class="kerb"></div>
+    <div id="tabs" role="tablist"><button role="tab" data-tab="coche">Coche</button><button role="tab" data-tab="pintura">Pintura</button><button role="tab" data-tab="pista">Pista</button></div>
+    <div class="pg" id="p-coche"><div id="pick"><button id="prev" aria-label="Coche anterior">◀</button><div><h2 id="cn"></h2><p id="ck"></p></div><button id="next" aria-label="Coche siguiente">▶</button></div><div id="cl"></div><div id="stats"></div><p id="cd"></p></div>
+    <div class="pg" id="p-pintura" hidden><span class="lb">Color</span><div class="sws" id="pa"></div><span class="lb">Segundo color</span><div class="sws" id="pb"></div><span class="lb">Diseño</span><div class="row" id="lv"></div><span class="lb">Número</span><div id="num"><button id="nm-" aria-label="Bajar número">−</button><b id="nm"></b><button id="nm+" aria-label="Subir número">+</button></div></div>
+    <div class="pg" id="p-pista" hidden><div id="tk"></div><span class="lb">Rivales</span><div class="row" id="df"></div></div>
+    <div id="cta"><button class="pri" id="go">Correr</button><button class="sec" id="cup">Copa</button><button class="sec onl" id="online">En línea</button></div>
+  </section>
+</div>
+
+<!-- CARRERA -->
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 1px 6px #000a}#hud button{pointer-events:auto}
+#hud.dim #ctl,#hud.dim #dash,#hud.dim #tl,#hud.dim #tr{opacity:0;pointer-events:none}#hud.dim button{pointer-events:none}
+#tl{position:absolute;left:14px;top:12px}#tl .big{font-size:76px;display:flex;align-items:flex-start}#tl .big small{font-size:28px;margin:8px 0 0 4px}
+#tl div{font-weight:700;font-size:19px}#tim{font-variant-numeric:tabular-nums}
+#tr{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}#map{width:130px;height:130px}
+#tr button{background:#17181cb8;color:#fff;font-weight:700;font-size:16px;text-shadow:none}
+#msg{position:absolute;left:0;right:0;top:23%;text-align:center;font-size:clamp(36px,9cqw,60px);opacity:0;transition:opacity .2s}#msg.on{opacity:1}
+#lights{position:absolute;left:50%;top:13%;transform:translateX(-50%);display:flex;gap:10px;background:var(--ink);padding:10px 14px}#lights i{width:34px;height:34px;border-radius:50%;background:#3a3c44}#lights .red{background:#ff2a22;box-shadow:0 0 22px #ff2a22}#lights .go{background:#35e46a;box-shadow:0 0 22px #35e46a}
+#dash{position:absolute;right:18px;bottom:16px;width:150px;text-align:center}#dash svg{width:150px;height:128px;display:block}#dash circle{fill:none;stroke-width:9;stroke:#17181ca8}#dash #tac{stroke:#fff}
+#sp{position:absolute;left:0;right:0;top:30px}#spd{font-size:54px;font-variant-numeric:tabular-nums}#sp small{font-weight:700;font-size:16px}
+#nw{height:16px;background:#17181ca8;overflow:hidden;transform:skewX(-14deg)}#nb{height:100%;background:var(--sol);transform-origin:0 50%}#nw.full #nb{background:#fff}
+#reb{font-weight:700;opacity:0;height:22px}#reb.on{opacity:1}
+#kb{position:absolute;left:14px;bottom:14px;font-size:16px;font-weight:700}
+#ctl{display:none}.tac #ctl{display:block}.tac #kb{display:none}
+#ctl button{position:absolute;background:#17181c8c;color:#fff;border:2px solid #ffffff80;font-weight:800;font-style:italic;font-size:19px;padding:0;touch-action:none;text-shadow:none}#ctl .dn{background:#fff;color:var(--ink)}
+#bL,#bR{width:86px;height:104px;bottom:max(26px,env(safe-area-inset-bottom));font-size:34px!important}#bL{left:14px;clip-path:none}#bR{left:108px}
+#bN{right:14px;bottom:max(26px,env(safe-area-inset-bottom));width:92px;height:104px;background:var(--red)!important}#bN.dn{background:var(--sol)!important}#bD{right:114px;bottom:max(26px,env(safe-area-inset-bottom));width:84px;height:104px}#bB{right:14px;bottom:142px;width:92px;height:58px}#bG{right:114px;bottom:142px;width:84px;height:58px}
+.tac #dash{right:auto;left:26px;bottom:146px;width:138px}.tac #dash svg{width:138px;height:118px}
+@container (max-aspect-ratio:9/10){#lights{top:25%}#lights i{width:40px;height:40px}#msg{top:27%}}
+@container (max-width:400px){#bL,#bR{width:76px}#bR{left:96px}#bD{width:76px;right:112px}}
+@container (max-height:480px){.tac #dash{left:236px;right:auto;transform:scale(.8);transform-origin:0 100%;bottom:8px}#lights{top:19%}#msg{top:34%}#map{width:100px;height:100px}#tl .big{font-size:56px}#tr{flex-direction:row-reverse;align-items:flex-start}#bL,#bR{width:100px;height:96px}#bR{left:124px}}
+.dlg{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#17181c70;overflow:auto;touch-action:pan-y}.dlg section{background:var(--pap);width:min(440px,100%)}.dlg .in{padding:16px 18px 18px;display:grid;gap:8px}.dlg h2{font-size:clamp(38px,11cqw,54px)}.dlg p{margin:0}
+#endL{list-style:none;margin:4px 0;padding:0}#endL li{display:grid;grid-template-columns:34px 1fr auto;padding:6px 10px;font-weight:700;font-size:20px;align-items:center}#endL li:nth-child(odd){background:#e6e2d4}#endL b{font-weight:900;font-style:italic;font-size:24px}#endL i{font-style:normal;font-variant-numeric:tabular-nums}#endL .me{background:var(--red)!important;color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#load{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:var(--red);color:#fff;font:italic 800 34px/1.05 "Barlow Condensed","Arial Narrow",sans-serif}
+</style>
+<div id="hud" hidden><div id="tags"></div>
+  <div id="tl"><div class="big"><span id="pos">6</span><small id="posN">/6</small></div><div id="lap"></div><div id="tim"></div><div id="bst"></div></div>
+  <div id="tr"><canvas id="map"></canvas><button id="bP">Pausa</button><button id="bC">Cámara</button><button data-gir></button></div>
+  <div id="lights" hidden><i></i><i></i><i></i></div>
+  <div id="msg" class="big" role="status"></div>
+  <div id="dash"><svg viewBox="0 0 110 94"><circle cx="55" cy="55" r="46" stroke-dasharray="216.8 400" transform="rotate(135 55 55)"/><circle id="tac" cx="55" cy="55" r="46" stroke-dasharray="216.8 400" stroke-dashoffset="216.8" transform="rotate(135 55 55)"/></svg><div id="sp"><div class="big" id="spd">0</div><small>km/h · marcha <span id="gear">1</span></small></div><div id="nw"><div id="nb"></div></div><div id="reb">¡Rebufo!</div></div>
+  <div id="kb">Flechas: manejar · Espacio: derrape · Shift: nitro · C: cámara · R: volver a la pista · P: pausa</div>
+  <div id="ctl"><button id="bL" aria-label="Izquierda">◀</button><button id="bR" aria-label="Derecha">▶</button><button id="bG" hidden>Gas</button><button id="bB">Freno</button><button id="bD">Derrape</button><button id="bN">Nitro</button></div>
+</div>
+<div id="pause" class="dlg" hidden><section><div class="kerb"></div><div class="in"><h2>Pausa</h2><button class="pri" id="res">Seguir</button><div class="two"><button class="sec" id="rst">Reiniciar</button><button class="sec" id="toM">Salir al menú</button><button class="chip" data-sn></button><button class="chip" data-mu></button></div><button class="chip" id="aut"></button></div></section></div>
+<div id="end" class="dlg" hidden><section><div class="kerb"></div><div class="in"><h2 id="endT"></h2><p id="endS"></p><ol id="endL"></ol><button class="pri" id="again"></button><button class="sec" id="toM2">Cambiar coche o pista</button></div></section></div>
+<style>
+#sala .in{gap:9px}#sala input{font:700 20px/1 "Barlow Condensed","Arial Narrow",sans-serif;height:48px;border:2px solid var(--ink);background:#fff;color:var(--ink);padding:0 12px;width:100%;border-radius:0;user-select:text;-webkit-user-select:text;touch-action:auto}#sala input:focus{outline:3px solid var(--sol)}
+#sala label{font-weight:700}#sala button:disabled{opacity:.55}#sOut,#sIn{display:grid;gap:9px}#sCode{font-size:74px;letter-spacing:.06em;text-align:center;color:var(--red)}#sErr{font-weight:700;color:var(--red)}#sErr:empty{display:none}
+#sList{list-style:none;margin:0;padding:0}#sList li{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:7px 10px;font-weight:700;font-size:20px}#sList li:nth-child(odd){background:#e6e2d4}#sList b{width:26px;height:26px;border:2px solid #0003}#sList i{font-style:normal;font-weight:500;font-size:17px}.cod{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}#tags span{position:absolute;left:0;top:0;background:var(--red);color:#fff;font:italic 800 18px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;padding:2px 8px;white-space:nowrap}
+@container (max-height:480px){#sIn{grid-template-columns:1fr 1fr;align-items:start}#sala section{width:min(660px,100%)}#sCode{font-size:52px}#sala h2{display:none}}
+</style>
+<div id="sala" class="dlg" hidden><section><div class="kerb"></div><div class="in"><h2>En línea</h2><p id="sErr" role="alert"></p>
+<div id="sOut"><label for="sNom0">Tu nombre</label><input id="sNom0" maxlength="12" autocomplete="off"><button class="pri" id="sNew">Crear sala</button><label for="sCod">¿Ya tienes un código?</label><div class="cod"><input id="sCod" inputmode="numeric" maxlength="4" placeholder="1234" autocomplete="off"><button class="sec" id="sJoin">Unirme</button></div><p>Los dos abren el mismo link. Uno crea la sala y le pasa el código al otro. Caben 6.</p></div>
+<div id="sIn" hidden><div><p>Código de la sala</p><div class="big" id="sCode"></div><ol id="sList"></ol></div><div style="display:grid;gap:8px"><div class="row" id="sTk"></div><div class="row" id="sDf"></div><p id="sMsg"></p><button class="pri" id="sGo"></button><div class="two"><button class="sec" id="sCar">Cambiar coche</button><button class="chip" id="sBye">Salir de la sala</button></div></div></div>
+<button class="chip" id="sX">Volver al menú</button></div></section></div>
+<div id="load">Cargando Última Curva…</div>
+</div>
+<script src="js/gl.js"></script>
+<script src="js/cars.js"></script>
+<script src="js/world.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/net.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
