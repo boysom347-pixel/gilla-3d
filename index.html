@@ -7528,7 +7528,7 @@ function mpIsClient(){return!!(mpHost&&mpHost!==mpUid&&mpHostSt)}
 function mpHit(uid){mpHits[uid]=(mpHits[uid]||0)+1}
 function mpPicked(P){if(!mpIsClient())return;mpPickSeq++;mpPicks.push([mpPickSeq,+(P.x-TX11).toFixed(1),+P.z.toFixed(1),P.f]);if(mpPicks.length>6)mpPicks.shift();mpPend.push([P.x,P.z,P.f,T])}
 const MP_ST={patrol:'p',heard:'h',search:'s',chase:'c'},MP_ST2={p:'patrol',h:'heard',s:'search',c:'chase'};
-function mpPayload(){const pl={ch:64,u:mpUid,t0:mpT0,go:mpActive()?1:0,x:+(me.x-TX11).toFixed(2),z:+me.z.toFixed(2),f:s8bFl,fy:+(me.fy||0).toFixed(2),yaw:+pyaw.toFixed(2),nm:mpName(),cs:mp2Cos(),col:'#d84a4a',wk:me.walking?1:0,cr:crouch?1:0,rn:s8bRunOn?1:0,rd:s8bRide?1:0,ic:s8bInCab()?1:0};
+function mpPayload(){const pl={ch:64,u:mpUid,t0:mpT0,go:mpActive()?1:0,x:+(me.x-TX11).toFixed(2),z:+me.z.toFixed(2),f:s8bFl,fy:+(me.fy||0).toFixed(2),yaw:+pyaw.toFixed(2),nm:mpName(),cs:mp2Cos(),vr:mp2VR(),col:'#d84a4a',wk:me.walking?1:0,cr:crouch?1:0,rn:s8bRunOn?1:0,rd:s8bRide?1:0,ic:s8bInCab()?1:0};
 if(mpHost===mpUid&&mpActive()){pl.mk=s8bMks.map(K=>[+(K.o.x-TX11).toFixed(1),+K.o.z.toFixed(1),K.f,K.hide||!K.o.g.visible?'x':(MP_ST[K.st]||'p'),+(K.yaw||0).toFixed(2),K.o.walking?1:0]);pl.pt=s8bParts.map(P=>[+(P.x-TX11).toFixed(1),+P.z.toFixed(1),P.f,P.fake?1:0]);pl.got=s8bGot;pl.sst=Math.min(3,s8bSt);pl.sec=s8bSecOpen?1:0;pl.gate=s8bGate?1:0;pl.hit=mpHits}
 else{pl.pk=mpPicks;pl.fs=s8bSecOpen?1:0;pl.fw=s8bGate?1:0}return pl}
 function mpHostMerge(){Object.values(mpPeers).forEach(P=>{const st=P.st;if(!st||!st.u||st.ch!==64)return;(st.pk||[]).forEach(q=>{const key=st.u+':'+q[0];if(mpDone[key])return;mpDone[key]=1;const x=TX11+q[1],z=q[2],f=q[3];const Pt=s8bParts.find(p=>p.f===f&&Math.hypot(p.x-x,p.z-z)<1.6);if(Pt){Pt.forcePick=true;toast('🐒 ¡'+(P.nm||'Tu amigo')+' agarró un fusible!',1.4)}});
@@ -7759,7 +7759,7 @@ function mp2Hp(o){for(const k of['hp','HP','life','vida'])if(typeof o[k]==='numb
 function mp2PeerPos(){return mp2Same().filter(P=>isFinite(+P.st.gx)).map(P=>({x:+P.st.gx,z:+P.st.gz,u:P.st.u}))}
 // cada monstruo lo controla el jugador más cercano (así persiguen a los dos)
 function mp2Owns(a,pp){if(!pp.length)return true;const dm=Math.hypot(a.x-me.x,a.z-me.z);let dn=1e9;pp.forEach(q=>{dn=Math.min(dn,Math.hypot(a.x-q.x,a.z-q.z))});if(a.__own===undefined)a.__own=mp2Host===mpUid;if(dm<dn-3)a.__own=true;else if(dn<dm-3)a.__own=false;return a.__own}
-function mp2Extra(){if(chapPick!==mp2Ch){mp2Ch=chapPick;mp2Ct=Date.now()}const o={cs:mp2Cos(),ct:mp2Ct};
+function mp2Extra(){if(chapPick!==mp2Ch){mp2Ch=chapPick;mp2Ct=Date.now()}const o={cs:mp2Cos(),ct:mp2Ct};const vv=mp2VR();if(vv)o.vr=vv;
 if(mpInGame()&&!s8b&&mp2Same().length){const pp=mp2PeerPos();const ms=[];mp2Actors().forEach((a,i)=>{if(!mp2Owns(a,pp))return;const g=a.g;ms.push([i,+g.position.x.toFixed(1),+g.position.y.toFixed(1),+g.position.z.toFixed(1),+g.rotation.y.toFixed(2),g.visible?1:0,+(a.x||0).toFixed(1),+(a.z||0).toFixed(1)])});o.ms=ms;
 o.bd=mp2Dmg;o.bv=mp2HpNow();const B=mp2Bosses();if(B.length){if(mp2Host===mpUid)o.bs=B.map(([n,b])=>[n,+b.x.toFixed(2),+b.z.toFixed(2),+(b.yaw||0).toFixed(2),isFinite(b.y)?+b.y.toFixed(2):null])}}
 return o}
@@ -7778,7 +7778,7 @@ if(!A){A=mp2App[key]={};for(const n in bd)A[n]=Array.isArray(bd[n])?bd[n].slice(
 for(const n in bd){const v=mp2Get(n),d=bd[n];if(typeof v==='number'&&typeof d==='number'){const dd=d-(A[n]||0);if(dd>0){const nv=v-dd;mp2Set(n,nv);mp2Last[n]=nv}A[n]=d}else if(Array.isArray(v)&&Array.isArray(d)&&d.length===v.length){const pa=Array.isArray(A[n])?A[n]:d.map(()=>0);d.forEach((x,i)=>{const dd=x-(pa[i]||0);if(dd>0)v[i]-=dd});mp2Last[n]=v.slice();A[n]=d.slice()}}})}
 function mp2Same(){return Object.values(mpPeers).filter(P=>P.st&&P.st.ig&&P.st.ch===chapPick)}
 function mp2Elect(){if(!mpInGame()||s8b){mp2Host=null;return}let h=mpUid,ht=mp2Ct;mp2Same().forEach(P=>{const t=+P.st.ct||Infinity;if(t<ht||(t===ht&&String(P.st.u)<String(h))){h=P.st.u;ht=t}});mp2Host=h}
-function mp2Upd(dt){if(!mpRoom||!me)return;
+function mp2Upd(dt){if(!mpRoom||!me)return;try{mp2VRShow()}catch(e){}
 // cosméticos del amigo
 Object.values(mpPeers).forEach(P=>{if(P.c&&P.st){const cs=mp2CosOk(P.st.cs);const k=JSON.stringify(cs);if(P.c.__csk!==k){P.c.__csk=k;P.c.cosR=cs;P.c.cosMine=false}}});
 mp2Elect();const ig=mpInGame();
@@ -7796,6 +7796,14 @@ if(F&&!busy){if(mp2FolCh!==F.st.ch){mp2FolCh=F.st.ch;mp2FolT=T+5}const left=Math
 if(ig&&!s8b&&!busy&&mp2Host&&mp2Host!==mpUid){const H=Object.values(mpPeers).find(P=>P.st&&P.st.u===mp2Host&&P.st.ig&&P.st.ch===chapPick);if(H&&isFinite(+H.st.gx)){const d=Math.hypot(+H.st.gx-me.x,+H.st.gz-me.z);if(d>45){if(!mp2FarT)mp2FarT=T+5;const left=Math.ceil(mp2FarT-T);if(left>0){if(left!==mp2Warn){mp2Warn=left;toast('🌐 Estás muy lejos de '+(H.nm||'tu amigo')+'… te teletransportas en '+left,1.1)}}else{mp2FarT=0;mp2Warn=0;const a=(+H.st.yaw||0)+Math.PI;me.x=me.lx=+H.st.gx+Math.cos(a)*1.8;me.z=me.lz=+H.st.gz-Math.sin(a)*1.8;try{flash=.4}catch(e){}toast('✨ ¡Te teletransportaste con '+(H.nm||'tu amigo')+'!',1.4)}}else mp2FarT=0}}else mp2FarT=0}
 /* puntito de conexión (el de Braulio ya tiene el suyo) */
 setInterval(()=>{try{if(typeof modUpd==='function'||!document.createElement)return;let d=document.getElementById('mp2Dot');if(!d){d=document.createElement('div');d.id='mp2Dot';d.style.cssText='position:fixed;left:4px;bottom:4px;width:8px;height:8px;border-radius:50%;z-index:9999;pointer-events:none;opacity:.8';document.body.appendChild(d)}d.style.background=mpRoom?'#20e050':(!mpBase&&(mpNoClaude||mpTries>1))?'#ff2020':'#888'}catch(e){}},1000);
+/* VR: los demás ven tus manos y tus saltos */
+function mp2VR(){if(typeof vrOn==='undefined'||!vrOn||!vrRig)return null;const Q=PL();if(!Q)return null;try{vrRig.updateMatrixWorld(true)}catch(e){}const f={x:Math.cos(pyaw),z:-Math.sin(pyaw)},r={x:Math.sin(pyaw),z:Math.cos(pyaw)},fl=(Q.fy||0);const h=[null,null];
+(vrGrips||[]).forEach(gr=>{const hd=gr.userData&&gr.userData.hd;if(!hd)return;const w=gr.getWorldPosition(new THREE.Vector3());const dx=w.x-Q.x,dy=w.y-fl-(vrMode==='gorilla'?vrGtY:0),dz=w.z-Q.z;h[hd==='left'?0:1]=[+(dx*r.x+dz*r.z).toFixed(2),+dy.toFixed(2),+(dx*f.x+dz*f.z).toFixed(2)]});
+return{h,y:+(vrMode==='gorilla'?vrGtY:0).toFixed(2)}}
+function mp2VRShow(){Object.values(mpPeers).forEach(P=>{const v=P.st&&P.st.vr,c=P.c;if(!c||!c.g)return;if(!v||!Array.isArray(v.h)){if(c.__vrH){c.__vrH.forEach(m=>{try{sc.remove(m)}catch(e){}});c.__vrH=null}return}
+if(!c.__vrH){c.__vrH=[-1,1].map(k=>{const m=(typeof vrMkHand==='function')?vrMkHand(k):new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),new THREE.MeshStandardMaterial({color:'#3b3634'}));m.scale.setScalar(1.6);sc.add(m);return m})}
+const lift=+v.y||0;if(lift>0)c.g.position.y+=lift;const yaw=+P.st.yaw||0,f={x:Math.cos(yaw),z:-Math.sin(yaw)},r={x:Math.sin(yaw),z:Math.cos(yaw)},bx=c.g.position.x,by=c.g.position.y,bz=c.g.position.z;
+c.__vrH.forEach((m,i)=>{const q=v.h[i];if(!Array.isArray(q)){m.visible=false;return}m.visible=c.g.visible!==false;m.position.set(bx+r.x*q[0]+f.x*q[2],by+q[1],bz+r.z*q[0]+f.z*q[2]);m.rotation.set(0,yaw-Math.PI/2,0)})})}
 
 /* ---------- 😈 VERSIÓN TROLL ---------- */
 var s8bGateW=null,trJS_at=1e9,TROLL=true,trNm='BRAULIO',trInv=false,trInvT=0,trSlow=true,trBan=null,trSustoT=0,trInvNext=0,trFakeMk=null,trFakeT=0,trGO=false,trWin=0,trParty=null,trPartyDone=false,trCocoDone=false,trElT=0,trConf=[];
