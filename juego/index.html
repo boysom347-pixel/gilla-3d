@@ -8024,8 +8024,8 @@ function s8cPunch(){if(!s8c||!s8cGo||!me)return 0;let hit=0;
 if(s8cPh===4&&s8cConsHP>0&&Math.hypot(me.x-s8cCons.x,me.z-s8cCons.z)<2.8){s8cConsHP--;hit++;shake=.5;tone(900,200,.25,'square',.06);noise(.25,.3,3000);const sc2=s8cCons.scrs[(Math.random()*s8cCons.scrs.length)|0];sc2.material.color.set('#ff4040');for(let i=0;i<10;i++)s8cSpark(s8cCons.x+(Math.random()-.5)*2,1.6+Math.random(),s8cCons.z,'#ffe060');
 if(s8cConsHP>0)toast('💥 ¡Le diste a la consola! Faltan '+s8cConsHP+' golpes',1.4);else{s8cCons.scrs.forEach(s=>s.material.color.set('#200000'));s8cCons.remote.visible=false;s8cPh=5}}
 if(s8cPh===6)s8cMinis.forEach(m=>{if(!m.dead&&Math.hypot(m.x-me.x,m.z-me.z)<2.2){m.dead=true;hit++;m.g.visible=false;crash();shake=.5;for(let k=0;k<30;k++)s8cSpark(m.x+(Math.random()-.5),.6+Math.random(),m.z+(Math.random()-.5),['#ff4fa0','#ffd23f','#3ad1ff','#7cff6b','#b36bff'][k%5]);toast('🎉 ¡Rompiste una mini piñata! Quedan '+s8cMinis.filter(q=>!q.dead).length,1.2)}});
-const K=s8cKiko;if(s8cPh===6&&K&&!K.down&&Math.hypot(K.c.x-me.x,K.c.z-me.z)<2.5){if(s8cMinisAlive()){toast('🛡 ¡Primero rompe las mini piñatas!',1);return hit}hit++;const dmg=9;K.hp-=dmg;K.stun=T+.4;K.st='walk';const dx=K.c.x-me.x,dz=K.c.z-me.z,l=Math.hypot(dx,dz)||1;s8cMoveC(K.c,dx/l*1.3,dz/l*1.3,4);blood(K.c.x,1.3,K.c.z,7,'#9a0d14',.07,1.3);thud();shake=.45;
-if(Math.random()<.5)handBlood(1,'#8a0c10');
+const K=s8cKiko;if(s8cPh===6&&K&&!K.down&&Math.hypot(K.c.x-me.x,K.c.z-me.z)<2.5){if(s8cMinisAlive()){toast('🛡 ¡Primero rompe las mini piñatas!',1);return hit}hit++;const dmg=9;K.hp-=dmg;K.stun=T+.4;K.st='walk';const dx=K.c.x-me.x,dz=K.c.z-me.z,l=Math.hypot(dx,dz)||1;s8cMoveC(K.c,dx/l*1.3,dz/l*1.3,4);blood(K.c.x,1.3,K.c.z,7,'#070707',.07,1.3);thud();shake=.45;
+if(Math.random()<.5)handBlood(1,'#050505');
 const said=K.said||(K.said={});[[75,'🐒💗 Kiko: «¡Eso no me dolió! …bueno, sí, poquito.»'],[25,'🐒💗 Kiko: «¿Cómo le ganaste a Nico… al Rayo… al Doctor?… Ya entendí… nunca tuve oportunidad.»']].forEach(([h,t])=>{if(K.hp<=h&&!said[h]){said[h]=1;s8cSay(t,3.4)}});
 if(K.hp<=0){K.hp=0;K.down=true;K.c.walking=false;K.st='down';s7cStop();tone(200,60,1,'sawtooth',.06);obj('💀 Kiko ya no puede más… acércate y REMÁTALO');s8cSay('🐒💗 Kiko: «No… no… era MI fiesta…»',3)}}
 return hit}
@@ -8101,12 +8101,12 @@ cineCam=d2=>{handsG.visible=true;V1.set(me.x-fx*.3+fz*.9,1.9,me.z-fz*.3-fx*.9);c
 const slams=[.55,1.35,2.15];let y=0,tilt=0;
 for(let i=0;i<3;i++){const s0=slams[i]-.55;if(t>=s0&&t<slams[i]){const a=(t-s0)/.55;y=Math.sin(a*Math.PI*.5)*1.1;tilt=-.4*a}else if(t>=slams[i]&&t<slams[i]+.25){y=0;tilt=1.25}}
 if(t<2.6){c.dead=false;c.fallT=0;c.g.position.set(bx,y,bz);c.g.rotation.y=Math.atan2(-(me.z-bz),me.x-bx);c.g.rotation.z=tilt;c.g.rotation.x=0}
-slams.forEach((s,i)=>{if(t>=s&&F.step===i){F.step=i+1;crash();shake=1.3+i*.3;flash=.35+i*.1;splat();blood(bx,.5,bz,40+i*15,'#9a0d14',.12,2.2);stain(bx+(Math.random()-.5)*.6,bz+(Math.random()-.5)*.6,.5+i*.25);bodyBlood(c,3,'#8a0c10');handBlood(3,'#8a0c10');noise(.3,.4,300);
+slams.forEach((s,i)=>{if(t>=s&&F.step===i){F.step=i+1;crash();shake=1.3+i*.3;flash=.35+i*.1;splat();blood(bx,.5,bz,40+i*15,'#070707',.12,2.2);blackStain(bx+(Math.random()-.5)*.6,bz+(Math.random()-.5)*.6,.5+i*.25);bodyBlood(c,3,'#050505');handBlood(3,'#050505');noise(.3,.4,300);
 CAP.className='furia';CAP.textContent=['¡PUM!','¡PUM!!','¡¡PUUUM!!'][i];setTimeout(()=>{if(CAP.textContent.startsWith('¡'))CAP.textContent='';CAP.className=''},500)}});
 if(t>=2.6&&t<4.2){c.g.position.set(bx,.15+Math.max(0,Math.sin((t-2.6)*12))*.05,bz);c.g.rotation.z=0;c.g.rotation.x=0;cineCam=d2=>{handsG.visible=true;V1.set(me.x-fx*.2,1.75,me.z-fz*.2);cam.position.lerp(V1,Math.min(1,d2*4));cam.lookAt(bx,1.55,bz)};if(F.step===3){F.step=4;s8cSay('✋ Lo agarraste de la cabeza…',1.5)}}
 [3.1,3.6].forEach((s2,i)=>{if(t>=s2&&F.step===4+i){F.step=5+i;shake=.9+i*.4;tone(120-i*20,60,.3,'sawtooth',.07);noise(.2,.3,800);c.g.rotation.x=(i?-.25:.25);CAP.className='furia';CAP.textContent=i?'¡¡JALA!!':'¡JALA!'}});
 if(t>=4.2&&F.step===6){F.step=7;fade=1;fadeT=1;crash();noise(.35,.6,2600);tone(90,30,.9,'sawtooth',.09);shake=2;CAP.className='furia';CAP.textContent='¡¡CRACK!!';
-c.g.visible=false;stain(bx,bz,1.5);stain(bx+.5,bz+.3,.8);blood(bx,.4,bz,70,'#9a0d14',.14,2.6);F.hx=bx;F.hz=bz;
+c.g.visible=false;blackStain(bx,bz,1.5);blackStain(bx+.5,bz+.3,.8);blood(bx,.4,bz,70,'#070707',.14,2.6);F.hx=bx;F.hz=bz;
 const hat=s8cHat||s8cKikoHat({hdG:new THREE.Group()});if(s8cHat){c.hdG.remove(s8cHat)}if(hat){hat.position.set(bx+fz*.6,.05,bz-fx*.6);hat.rotation.set(0,0,1.45);sc.add(hat);s8cFx.push({m:hat,t:T+999});s8cHat=null;F.hat=hat}F.end=T}
 if(F.step===7&&T-F.end>1.6){F.step=8;CAP.textContent='';CAP.className='';fadeT=0;fadeR=1/1.4;cineCam=d2=>{handsG.visible=false;const hx=F.hat?F.hat.position.x:F.hx,hz=F.hat?F.hat.position.z:F.hz;V1.set(hx-fx*1.6,1.3,hz-fz*1.6);cam.position.lerp(V1,Math.min(1,d2*2));cam.lookAt(hx,.1,hz)};F.end=T}
 if(F.step===8&&T-F.end>1.8){F.step=9;s8cPh=9}}
@@ -8179,9 +8179,9 @@ await until(()=>over||s8cPh===9);if(over)return;
 /* final */
 if(!await s8cLines(['…','Le arrancaste la cabeza a Kiko. Solo quedó su gorrito de fiesta, tirado en el piso.'],3))return;
 const co=s8cNpc.find(c=>c.nm==='Coco');if(co){co.g.visible=true;co.x=TX12+40;co.z=21.5;co.yaw=co.tyaw=Math.PI/2;try{pose(co,.016)}catch(e){}}
-if(!await s8cLines(['🐒 Coco: «…Era él. Todo este tiempo, el que mandaba a los monstruos… era Kiko.»','🐒 Coco: «Pero en la consola hay algo más… una señal. Alguien le estaba DANDO órdenes a Kiko.»'],3.2))return;
+if(!await s8cLines(['🐒 Coco: «…Era él. Todo este tiempo, el que mandaba a los monstruos… era Kiko.»','🐒 Coco: «Espera… ¿por qué su sangre es NEGRA? …Igual que la de Nico.»','🐒 Coco: «Pero en la consola hay algo más… una señal. Alguien le estaba DANDO órdenes a Kiko.»'],3.2))return;
 unlock('s8_3');await fadeTo(1,1);cineCam=null;s8cClean();await fadeTo(0,.3);
-showMenu('🐒 TEMPORADA 8 · CAPÍTULO 3','EL CUMPLEAÑOS DE KIKO\nCoco te llevó a un refugio donde era el cumpleaños de Kiko.\nKiko sopló las velas, se fue la luz y la piñata cobró vida: el PIÑATÓN.\nKiko te guió por el radio hasta el garaje… donde descubriste que ÉL mandaba a todos los monstruos.\nLeíste su diario secreto, rompiste su consola, el Piñatón explotó en confeti, y Kiko creyó que podía ganarte con sus mini piñatas. No pudo: le arrancaste la cabeza.\nPero alguien le estaba dando órdenes a Kiko…\nContinuará: Temporada 8 · Capítulo 4.','Jugar otra vez',null)}
+showMenu('🐒 TEMPORADA 8 · CAPÍTULO 3','EL CUMPLEAÑOS DE KIKO\nCoco te llevó a un refugio donde era el cumpleaños de Kiko.\nKiko sopló las velas, se fue la luz y la piñata cobró vida: el PIÑATÓN.\nKiko te guió por el radio hasta el garaje… donde descubriste que ÉL mandaba a todos los monstruos.\nLeíste su diario secreto, rompiste su consola, el Piñatón explotó en confeti, y Kiko creyó que podía ganarte con sus mini piñatas. No pudo: le arrancaste la cabeza… y su sangre era NEGRA, igual que la de Nico.\nPero alguien le estaba dando órdenes a Kiko…\nContinuará: Temporada 8 · Capítulo 4.','Jugar otra vez',null)}
 
 /* ---------- TEMPORADA 3 · capítulo 5: PROYECTO TITÁN ---------- */
 let s3e=false,s3eGo=false,s3eDone=false,s3ePh=0,tit3=null,tz3={},tFx=[],tFall=[],kneeHp=[20,20],armHp=[14,14],glassHp=8,heartOk=false,tsh3='',gen3=null;
