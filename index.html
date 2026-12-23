@@ -7679,7 +7679,7 @@ const C=(r1,r2,m,p)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,1,
 const up=new THREE.Group();g.add(up);// parte de arriba (se baja si te agachas)
 // cadera y torso
 S(.2,F,0,.95,0,1,.75,1.25,up);const tor=new THREE.Group();tor.position.y=.95;up.add(tor);
-S(.22,F,0,.26,0,.9,1.25,1.15,tor);S(.25,F,.01,.48,0,.85,.75,1.3,tor);S(.2,GF,.135,.22,0,.4,1.15,.92,tor);S(.15,GF,.15,.42,0,.3,.7,1.1,tor);// pecho, hombros, panza
+S(.22,F,0,.26,0,.9,1.25,1.15,tor);S(.25,F,.01,.48,0,.85,.75,1.3,tor);S(.21,GF,.155,.22,0,.46,1.15,.95,tor);// pecho, hombros, panza
 [-1,1].forEach(k=>S(.11,F,0,.5,k*.25,1,1,1,tor));
 // cola en forma de signo de interrogación
 {const P=[[-.17,.05,0],[-.27,0,0],[-.37,.02,.01],[-.45,.1,.02],[-.5,.22,.02],[-.5,.35,.01],[-.45,.45,0],[-.37,.48,0],[-.31,.43,0]].map(q=>new THREE.Vector3(...q));for(let i=1;i<P.length;i++){const r=.05-i*.004;const q=C(r,r,F,tor);vrbLink(q,P[i-1],P[i]);S(r,F,P[i].x,P[i].y,P[i].z,1,1,1,tor)}}
