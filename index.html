@@ -7733,7 +7733,7 @@ function vrSetup(){if(vrRig)return;vrRig=new THREE.Group();sc.add(vrRig);R.xr.en
 for(let i=0;i<2;i++){const gr=R.xr.getControllerGrip(i);vrRig.add(gr);vrGrips.push(gr);const c=R.xr.getController(i);vrRig.add(c);vrCtrls.push(c);
  c.addEventListener('connected',e=>{const hd=e.data&&e.data.handedness;gr.userData.hd=hd;const h=vrMkHand(hd==='left'?-1:1);gr.children.slice().forEach(x=>gr.remove(x));gr.add(h);gr.userData.hand=h});c.addEventListener('disconnected',()=>{gr.userData.hd=null})}
 // letrero flotante con mensajes, objetivo y vidas
-vrHudCv=document.createElement('canvas');vrHudCv.width=1024;vrHudCv.height=384;vrHudTx=new THREE.CanvasTexture(vrHudCv);vrHud=new THREE.Mesh(new THREE.PlaneGeometry(.9,.34),new THREE.MeshBasicMaterial({map:vrHudTx,transparent:true,depthTest:false}));vrHud.renderOrder=999;vrHud.position.set(0,-.32,-1.1);vrHud.rotation.x=-.28;cam.add(vrHud);vrHud.visible=false}
+vrHudCv=document.createElement('canvas');vrHudCv.width=1024;vrHudCv.height=384;vrHudTx=new THREE.CanvasTexture(vrHudCv);vrHud=new THREE.Mesh(new THREE.PlaneGeometry(.9,.34),new THREE.MeshBasicMaterial({map:vrHudTx,transparent:true,depthTest:false}));vrHud.renderOrder=999;vrHud.position.set(0,-.5,-1.2);vrHud.rotation.x=-.42;vrHud.scale.setScalar(.72);cam.add(vrHud);vrHud.visible=false}
 function vrHudDraw(){if(!vrHud)return;let cap='',ob='',lv='',mt='',ms='',mb='';try{cap=CAP.textContent||'';ob=$('obj').textContent||'';lv=$('liv').textContent||'';const mv=$('menu').style.display==='flex';if(mv){mt=$('mt').textContent;ms=$('ms').textContent;mb=$('mb').textContent}}catch(e){}
 const key=[cap,ob,lv,mt,ms,mb,vrMode].join('|');if(key===vrHudKey)return;vrHudKey=key;const g=vrHudCv.getContext('2d');g.clearRect(0,0,1024,384);g.fillStyle='rgba(10,8,18,.72)';g.beginPath();g.roundRect?g.roundRect(8,8,1008,368,28):g.rect(8,8,1008,368);g.fill();g.textAlign='center';
 const wrap=(t,y,size,col,maxL)=>{g.font='bold '+size+'px system-ui';g.fillStyle=col;const words=String(t).split(' ');let line='',n=0;for(const w of words){const tl=line?line+' '+w:w;if(g.measureText(tl).width>960&&line){g.fillText(line,512,y);y+=size*1.15;line=w;if(++n>=maxL)return y}else line=tl}if(line){g.fillText(line,512,y);y+=size*1.15}return y};
@@ -7765,19 +7765,30 @@ try{const xc=R.xr.getCamera(cam);xc.matrixWorld.decompose(VR_TMP,VR_Q,new THREE.
 if(vrMode==='legs'){input.jx=ax(L,2);input.jy=-ax(L,3);if(Math.hypot(input.jx,input.jy)<.15){input.jx=input.jy=0}}
 else{input.jx=input.jy=0;vrGorilla(dt)}}
 // 🦍 empujar el piso con los brazos para moverte y aventarte
+const VR_GT_DROP=.55;
+function vrGtTouch(wx,wy,wz,floor,Q){if(wy<floor+.05)return'f';try{if(Q&&inW(Q.x,Q.z)&&!inW(wx,wz))return'w'}catch(e){}return''}
 function vrGorilla(dt){const Q=PL();if(!Q||over||cineCam)return;vrRig.updateMatrixWorld(true);const floor=(Q.fy||0);let mx=0,mz=0,my=0,n=0;const c=Math.cos(vrYaw),s=Math.sin(vrYaw);
-vrGrips.forEach(gr=>{if(!gr.userData.hd)return;const lp=gr.position;const wy=vrRig.position.y+lp.y;const touch=wy<floor+.07;const prev=gr.userData.prev;if(touch&&prev&&gr.userData.touch){const dx=lp.x-prev.x,dy=lp.y-prev.y,dz=lp.z-prev.z;// local → mundo (giro del rig)
- mx+=-(dx*c+dz*s);mz+=-(-dx*s+dz*c);my+=-dy;n++}gr.userData.prev={x:lp.x,y:lp.y,z:lp.z};gr.userData.touch=touch;if(touch&&!gr.userData.wasT){try{tone(110,80,.05,'square',.04)}catch(e){}}gr.userData.wasT=touch});
-if(n){mx/=n;mz/=n;my/=n;const ox=Q.x,oz=Q.z;Q.x+=mx;Q.z+=mz;try{obstacles(Q);moveClamp(Q,ox,oz)}catch(e){}vrGtY=Math.max(0,Math.min(2.6,vrGtY+Math.max(0,my)));const k=Math.min(1,dt*12);vrVel.x+=(mx/dt-vrVel.x)*k;vrVel.z+=(mz/dt-vrVel.z)*k;vrVy=Math.max(0,my/dt);Q.walking=Math.hypot(mx,mz)/dt>.4}
-else{const sp=Math.hypot(vrVel.x,vrVel.z);if(sp>9){vrVel.x*=9/sp;vrVel.z*=9/sp}if(vrGtY>0||vrVy>0){vrVy-=9.8*dt;vrGtY+=vrVy*dt;if(vrGtY<=0){vrGtY=0;vrVy=0;vrVel.x*=.4;vrVel.z*=.4}}else{const d=Math.exp(-4*dt);vrVel.x*=d;vrVel.z*=d}
- const ox=Q.x,oz=Q.z;Q.x+=vrVel.x*dt;Q.z+=vrVel.z*dt;try{obstacles(Q);moveClamp(Q,ox,oz)}catch(e){}Q.walking=sp>.4}}
+vrGrips.forEach(gr=>{const U=gr.userData;if(!U.hd)return;const lp=gr.position;
+ // mano en el mundo: el rig está más abajo (eres un mono chiquito) y sube cuando saltas
+ const wx=vrRig.position.x+(lp.x*c+lp.z*s),wy=vrRig.position.y+lp.y,wz=vrRig.position.z+(-lp.x*s+lp.z*c);
+ const t=vrGtTouch(wx,wy,wz,floor,Q);const prev=U.prev;
+ if(t&&prev&&U.touch){const dx=lp.x-prev.x,dy=lp.y-prev.y,dz=lp.z-prev.z;mx+=-(dx*c+dz*s);mz+=-(-dx*s+dz*c);my+=-dy;n++}
+ U.prev={x:lp.x,y:lp.y,z:lp.z};U.touch=!!t;U.tk=t;if(t&&!U.wasT){try{tone(t==='w'?150:110,80,.05,'square',.05)}catch(e){}U.buzz=1}U.wasT=!!t});
+if(n){mx/=n;mz/=n;my/=n;const ox=Q.x,oz=Q.z;Q.x+=mx;Q.z+=mz;try{obstacles(Q);moveClamp(Q,ox,oz)}catch(e){}
+ vrGtY=Math.max(0,Math.min(3.2,vrGtY+my));const k=Math.min(1,dt*14);vrVel.x+=(mx/dt-vrVel.x)*k;vrVel.z+=(mz/dt-vrVel.z)*k;vrVy+=(my/dt-vrVy)*k;Q.walking=Math.hypot(mx,mz)/dt>.4}
+else{// en el aire o soltaste: sigues volando con el impulso (como Gorilla Tag)
+ const sp=Math.hypot(vrVel.x,vrVel.z);if(sp>8.5){vrVel.x*=8.5/sp;vrVel.z*=8.5/sp}if(vrVy>7)vrVy=7;
+ if(vrGtY>0||vrVy>0){vrVy-=9.8*dt;vrGtY+=vrVy*dt;if(vrGtY<=0){vrGtY=0;vrVy=0;vrVel.x*=.55;vrVel.z*=.55}}else{vrVy=0;const d=Math.exp(-5*dt);vrVel.x*=d;vrVel.z*=d}
+ const ox=Q.x,oz=Q.z;Q.x+=vrVel.x*dt;Q.z+=vrVel.z*dt;try{obstacles(Q);moveClamp(Q,ox,oz)}catch(e){}if(Math.abs(Q.x-ox-vrVel.x*dt)>.01||Math.abs(Q.z-oz-vrVel.z*dt)>.01){vrVel.x*=.3;vrVel.z*=.3}Q.walking=sp>.4}
+// vibración cuando tocas algo
+try{const P=vrSess&&vrSess.inputSources;(P||[]).forEach(src=>{const g=src.gamepad,gr=vrGrips.find(q=>q.userData.hd===src.handedness);if(g&&gr&&gr.userData.buzz){gr.userData.buzz=0;const h=g.hapticActuators&&g.hapticActuators[0];if(h&&h.pulse)h.pulse(.35,40)}})}catch(e){}}
 // antes de dibujar: el rig va donde está tu mono
-function vrPre(){const Q=PL();if(!Q)return;vrRig.position.set(Q.x,(Q.fy||0)+(vrMode==='gorilla'?vrGtY:0),Q.z);vrRig.rotation.set(0,vrYaw,0);try{handsG.visible=false}catch(e){}
-try{if(me&&me.g){if(vrMode==='legs'&&Q===me){me.g.visible=false;if(vrBody&&vrBody.key!==vrCol()+'|'+vrSock()){try{sc.remove(vrBody.g)}catch(e){}vrBody=null}if(!vrBody){vrBody=mkVRBody(vrCol(),vrSock());sc.add(vrBody.g)}vrBody.g.visible=true;
- const xc=R.xr.getCamera(cam);const hp=new THREE.Vector3().setFromMatrixPosition(xc.matrixWorld);const fl=(Q.fy||0),f={x:Math.cos(pyaw),z:-Math.sin(pyaw)};
+function vrPre(){const Q=PL();if(!Q)return;vrRig.position.set(Q.x,(Q.fy||0)+(vrMode==='gorilla'?vrGtY-VR_GT_DROP:0),Q.z);vrRig.rotation.set(0,vrYaw,0);try{handsG.visible=false}catch(e){}
+try{if(me&&me.g){if((vrMode==='legs'||vrMode==='gorilla')&&Q===me){me.g.visible=false;if(vrBody&&vrBody.key!==vrCol()+'|'+vrSock()){try{sc.remove(vrBody.g)}catch(e){}vrBody=null}if(!vrBody){vrBody=mkVRBody(vrCol(),vrSock());sc.add(vrBody.g)}vrBody.g.visible=true;
+ const xc=R.xr.getCamera(cam);const hp=new THREE.Vector3().setFromMatrixPosition(xc.matrixWorld);const gm=vrMode==='gorilla';const fl=gm?Math.max((Q.fy||0)+vrGtY,hp.y-1.05):(Q.fy||0),f={x:Math.cos(pyaw),z:-Math.sin(pyaw)};
  vrBody.g.position.set(hp.x-f.x*.12,fl,hp.z-f.z*.12);vrBody.g.rotation.set(0,pyaw,0);vrBody.g.updateMatrixWorld(true);const H=[null,null];
  vrGrips.forEach(gr=>{const hd=gr.userData&&gr.userData.hd;if(!hd)return;if(gr.userData.hand)gr.userData.hand.visible=false;H[hd==='left'?0:1]=vrBody.g.worldToLocal(gr.getWorldPosition(new THREE.Vector3()))});
- vrHeadH=hp.y-fl;vrBodyPose(vrBody,{hands:H,headH:vrHeadH,wx:Q.x,wz:Q.z,dt:1/72,showHead:false})}
+ vrHeadH=hp.y-fl;vrBodyPose(vrBody,{hands:H,headH:gm?Math.max(1.05,vrHeadH):vrHeadH,wx:Q.x,wz:Q.z,dt:1/72,showHead:false});vrBody.legs.forEach(L=>[L.th,L.sh,L.kn,L.hp,L.ft,L.s1,L.s2,L.s3].forEach(m=>{if(m)m.visible=!gm}))}
  else{if(vrBody)vrBody.g.visible=false;if(Q===me){me.g.visible=false;vrGrips.forEach(gr=>{if(gr.userData.hand)gr.userData.hand.visible=true})}}}}catch(e){}
 vrHudDraw()}
 try{const __R1=R.render.bind(R);R.render=function(s,c){if(vrOn&&c===cam){try{vrPre()}catch(e){}}return __R1(s,c)}}catch(e){}
