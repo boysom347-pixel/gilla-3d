@@ -7695,8 +7695,8 @@ S(.12,GF,.13,-.05,0,.52,.6,1.05,hd);S(.075,GF,.19,-.07,0,.7,.62,1.15,hd);S(.1,F,
 const arms=[-1,1].map(k=>{const u=C(.07,.06,F,up),f=C(.06,.05,F,up),el=S(.065,F,0,0,0,1,1,1,up);const hand=new THREE.Group();up.add(hand);S(.07,GF,0,0,0,1.1,.7,1,hand);
  for(let j=0;j<4;j++){const fg=new THREE.Mesh(new THREE.CylinderGeometry(.017,.014,.08,6),GF);fg.position.set(.07,-.02,(j-1.5)*.03);fg.rotation.z=-1.2;hand.add(fg)}const th=new THREE.Mesh(new THREE.CylinderGeometry(.018,.015,.06,6),GF);th.position.set(.03,-.01,-k*.06);th.rotation.x=k*.9;hand.add(th);return{u,f,el,hand,k}});
 // piernas largas (cadera → rodilla → tobillo) con muslos gruesos y pies
-const legs=[-1,1].map(k=>{const th=C(.12,.085,F,g),sh=C(.085,.06,F,g),kn=S(.09,F,0,0,0,1,1,1,g),hp=S(.13,F,0,0,0,1,1,1,up);const ft=new THREE.Group();g.add(ft);const fm=new THREE.Mesh(new THREE.SphereGeometry(.08,12,8),DK);fm.scale.set(1.9,.55,1.05);fm.position.set(.07,-.03,0);ft.add(fm);
- for(let t=0;t<3;t++){const to=new THREE.Mesh(new THREE.SphereGeometry(.03,8,6),DK);to.position.set(.21,-.035,(t-1)*.038);ft.add(to)}return{th,sh,kn,hp,ft,k}});
+const legs=[-1,1].map(k=>{const th=C(.12,.085,F,g),sh=C(.085,.06,F,g),kn=S(.09,F,0,0,0,1,1,1,g),hp=S(.13,F,0,0,0,1,1,1,up);const ft=new THREE.Group();g.add(ft);const fm=new THREE.Mesh(new THREE.SphereGeometry(.08,12,8),GF);fm.scale.set(1.9,.55,1.05);fm.position.set(.07,-.03,0);ft.add(fm);
+ for(let t=0;t<3;t++){const to=new THREE.Mesh(new THREE.SphereGeometry(.03,8,6),GF);to.position.set(.21,-.035,(t-1)*.038);ft.add(to)}return{th,sh,kn,hp,ft,k}});
 const B={g,up,tor,hd,arms,legs,ph:0,amp:0,lx:null,lz:null,col};g.userData.vrb=B;return B}
 // IK de 2 huesos
 function vrbIK(S,T,a,b,pole,E){const d0=T.distanceTo(S),d=Math.min(Math.max(d0,.05),a+b-.002);const dir=new THREE.Vector3().subVectors(T,S).normalize();const t=S.clone().addScaledVector(dir,d);T.copy(t);const al=(a*a-b*b+d*d)/(2*d),h=Math.sqrt(Math.max(0,a*a-al*al));const pp=pole.clone().addScaledVector(dir,-pole.dot(dir));if(pp.lengthSq()<1e-6)pp.set(0,-1,0);pp.normalize();E.copy(S).addScaledVector(dir,al).addScaledVector(pp,h);return E}
