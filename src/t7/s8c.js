@@ -182,7 +182,7 @@ s8cKey=true;s8cDiary.halo.visible=false;if(s8cKeyM){s8cKeyM.lockL.material.color
 M.x=TX12+21;M.z=0;M.stun=T+2.2;M.spd=4.4;s8cSay('📻 Kiko: «…¿Leíste mi diario? …No importa. Ven al garaje. Te estoy ESPERANDO.»',3.6);obj('🔑 ¡Tienes la llave! Corre al GARAJE (pasando la cocina)');s8cGo=true}
 function s8cThrowSlice(){const P=s8cSlices.find(p=>!p.fly&&!p.held&&!p.used);const K=s8cKiko&&s8cKiko.c;if(!P||!K)return;P.used=true;
  P.m.position.set(me.x,1.4,me.z);const dx=K.x-me.x,dz=K.z-me.z,d=Math.hypot(dx,dz)||1,t=Math.max(.35,d/11);P.vx=dx/t;P.vz=dz/t;P.vy=(1.75-1.4)/t+4.9*t;P.fly=true;P.hit=false;P.flyT=T;try{tone(500,300,.15,'sine',.05)}catch(e){}}
-function s8cCakeHit(P){const K=s8cKiko&&s8cKiko.c;if(!K)return;P.hit=true;P.used=true;P.fly=false;P.m.visible=false;s8cCakeHits++;s8cSplat(K.x,K.z);for(let i=0;i<14;i++)s8cSpark(K.x,1.7,K.z,i%2?'#ff8fc0':'#fff4f8');try{noise(.15,.3,1200);tone(220,120,.2,'sine',.05)}catch(e){}
+function s8cCakeHit(P){const K=s8cKiko&&s8cKiko.c;if(!K)return;try{localStorage.setItem('mm_pastelazo','1')}catch(e){}P.hit=true;P.used=true;P.fly=false;P.m.visible=false;s8cCakeHits++;s8cSplat(K.x,K.z);for(let i=0;i<14;i++)s8cSpark(K.x,1.7,K.z,i%2?'#ff8fc0':'#fff4f8');try{noise(.15,.3,1200);tone(220,120,.2,'sine',.05)}catch(e){}
  // betún en la cara de Kiko
  try{if(!s8cFace){s8cFace=new THREE.Group();K.hdG.add(s8cFace)}for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.06+Math.random()*.05,8,6),s8cMat(i%2?'#ff8fc0':'#fff4f8',{roughness:.3}));b.position.set(.3+Math.random()*.08,(Math.random()-.4)*.3,(Math.random()-.5)*.35);b.scale.set(.5,1,1);s8cFace.add(b)}}catch(e){}
  K.yaw=K.tyaw=Math.atan2(-(me.z-K.z),me.x-K.x);

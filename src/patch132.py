@@ -1,0 +1,30 @@
+# Temporada 8 · capítulo 7: LA FOGATA (chapPick 68) — solo GitHub
+import re
+p='/mnt/user-data/outputs/monstruo-monos-juego.html';h=open(p).read()
+def rep(a,b,n=1):
+    global h
+    assert h.count(a)==n,(h.count(a),a[:80]);h=h.replace(a,b)
+S=open('/home/claude/t7/s8f.js').read()
+A="/* ---------- TEMPORADA 3 · capítulo 5: PROYECTO TITÁN ---------- */"
+rep(A,S+"\n"+A)
+rep("||(s8e&&s8eOK(x,z))","||(s8e&&s8eOK(x,z))||(s8f&&s8fOK(x,z))")
+rep("s8eUpd(dt);","s8eUpd(dt);s8fUpd(dt);")
+rep("if(s8d)s8dClean();if(s8e)s8eClean();","if(s8d)s8dClean();if(s8e)s8eClean();if(s8f)s8fClean();")
+n=h.count("&&!s8d&&!s8e){");assert n;rep("&&!s8d&&!s8e){","&&!s8d&&!s8e&&!s8f){",n)
+rep("||s8d||s8e)return;const S=monShadow;","||s8d||s8e||s8f)return;const S=monShadow;")
+rep("if(s8e||s8d||s8c)return 1;","if(s8f||s8e||s8d||s8c)return 1;")
+rep("s8e?s8eBpm():","s8f?s8fBpm():s8e?s8eBpm():")
+rep("s8e?s8eMus:","s8f?s8fMus:s8e?s8eMus:")
+rep("function newLv(){return s8e||","function newLv(){return s8f||s8e||")
+rep("if(ch3On&&s8e){if(cineCam||!s8eGo)return;","if(ch3On&&s8f){if(cineCam||!s8fGo)return;s8fAct();return}if(ch3On&&s8e){if(cineCam||!s8eGo)return;")
+rep("if(ch3On&&s8e&&!over&&me){","if(ch3On&&s8f&&!over&&me){const lv='❤'.repeat(Math.max(0,3-ch5Knock-(me.lost?1:0)));const lb=s8fGo?s8fActLabel():'';$('cd').textContent=!s8fGo?'':lv+(s8fPh===1?'  🪵'+s8fGot+'/5':'');$('act').className=lb?'on':'';$('act').textContent=lb||'👊';$('crh').style.display='none';return}if(ch3On&&s8e&&!over&&me){")
+rep("if(s8e)hit+=s8ePunch()}catch(e){}","if(s8e)hit+=s8ePunch();if(s8f)hit+=s8fPunch()}catch(e){}")
+rep("{id:'all_game',","{id:'s8_7a',name:'💗 Corazón valiente',desc:'Le dijiste que sí a Kiko.',hint:'Capítulo 7 de la Temporada 8: contesta que sí.'},{id:'s8_7b',name:'🤝 Amigos para siempre',desc:'Kiko se quedó como tu mejor amigo.',hint:'Capítulo 7 de la Temporada 8: dile que son amigos.'},{id:'s8_7c',name:'😠 Kiko se enojó',desc:'Le dijiste que no a Kiko.',hint:'Capítulo 7 de la Temporada 8: contesta que no.'},{id:'s8_7d',name:'😈 Corazón de piedra',desc:'Le dijiste a Kiko que lo odiabas… y aun así lo salvaste.',hint:'Capítulo 7 de la Temporada 8: una respuesta secreta.'},{id:'all_game',")
+rep("chapPick===67?gameS8e():","chapPick===68?gameS8f():chapPick===67?gameS8e():")
+rep("chapPick===67?'🐒 TEMPORADA 8 · Cap 5: Los verdaderos':","chapPick===68?'🐒 TEMPORADA 8 · Cap 7: La fogata':chapPick===67?'🐒 TEMPORADA 8 · Cap 5: Los verdaderos':")
+rep("%67+1","%68+1")
+rep("'🐒 EL ÚLTIMO MONO · Capítulo 5: Los verdaderos']","'🐒 EL ÚLTIMO MONO · Capítulo 5: Los verdaderos','🐒 EL ÚLTIMO MONO · Capítulo 7: La fogata']")
+rep("63,64,65,66,67].includes","63,64,65,66,67,68].includes")
+rep("[63,64,65,66,67]]","[63,64,65,66,67,68]]")
+open(p,'w').write(h)
+open('/home/claude/game2.js','w').write(re.findall(r'<script>(.*?)</script>',h,re.S)[0])
