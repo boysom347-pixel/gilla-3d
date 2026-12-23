@@ -7727,7 +7727,7 @@ else{const sp=Math.hypot(vrVel.x,vrVel.z);if(sp>9){vrVel.x*=9/sp;vrVel.z*=9/sp}i
  const ox=Q.x,oz=Q.z;Q.x+=vrVel.x*dt;Q.z+=vrVel.z*dt;try{obstacles(Q);moveClamp(Q,ox,oz)}catch(e){}Q.walking=sp>.4}}
 // antes de dibujar: el rig va donde está tu mono
 function vrPre(){const Q=PL();if(!Q)return;vrRig.position.set(Q.x,(Q.fy||0)+(vrMode==='gorilla'?vrGtY:0),Q.z);vrRig.rotation.set(0,vrYaw,0);try{handsG.visible=false}catch(e){}
-try{if(me&&me.g){if(vrMode==='legs'&&Q===me){me.g.visible=true;vrMkLegs(me);vrLegsAnim(me,1/72);if(me.__legs){me.__legs.g.position.x=.3;me.g.position.y+=me.__legs.lift}me.g.position.x-=Math.cos(pyaw)*.3;me.g.position.z+=Math.sin(pyaw)*.3}else if(Q===me)me.g.visible=false}}catch(e){}
+try{if(me&&me.g){if(vrMode==='legs'&&Q===me){me.g.visible=true;vrMkLegs(me);vrLegsAnim(me,1/72);if(me.__legs){me.__legs.g.position.x=.3;me.g.position.y+=me.__legs.lift};try{me.g.updateMatrixWorld(true);const H=[null,null];vrGrips.forEach(gr=>{const hd=gr.userData&&gr.userData.hd;if(!hd)return;if(gr.userData.hand)gr.userData.hand.visible=false;const w=gr.getWorldPosition(new THREE.Vector3());H[hd==='left'?0:1]=me.g.worldToLocal(w)});vrUpright(me);vrArmIK(me,H)}catch(e){}me.g.position.x-=Math.cos(pyaw)*.3;me.g.position.z+=Math.sin(pyaw)*.3}else if(Q===me){me.g.visible=false;vrGrips.forEach(gr=>{if(gr.userData.hand)gr.userData.hand.visible=true})}}}catch(e){}
 vrHudDraw()}
 try{const __R1=R.render.bind(R);R.render=function(s,c){if(vrOn&&c===cam){try{vrPre()}catch(e){}}return __R1(s,c)}}catch(e){}
 // botón 🥽 en el menú
@@ -7753,7 +7753,13 @@ function vrLegsAnim(c,dt){const Lg=c.__legs;if(!Lg)return;const d=Math.hypot(c.x
 Lg.L.forEach((l,i)=>{const s=Math.sin(Lg.ph+(i?Math.PI:0));l.hip.rotation.z=s*.6*Lg.amp;l.kn.rotation.z=-Math.max(0,-Math.cos(Lg.ph+(i?Math.PI:0)))*.9*Lg.amp;l.an.rotation.z=-l.hip.rotation.z*.5-l.kn.rotation.z*.3})}
 function vrLegsOff(c){if(c&&c.__legs){try{c.g.remove(c.__legs.g)}catch(e){}c.__legs=null}}
 // 🔭 en el Observatorio: el mono con piernas del modo VR
-try{const __obC=obsBuildCat;obsBuildCat=function(){const was=obsCat.length;const r=__obC.apply(this,arguments);if(!was&&!obsCat.some(q=>q.n==='El mono con piernas'))obsCat.push({g:'🥽 REALIDAD VIRTUAL',n:'El mono con piernas',d:'Tu mono en el modo VR con piernas: camina con muslos, rodillas y pies',f:()=>{const o=mkChar('#52b43a',0,0,'mk');vrMkLegs(o);return{o,pose:(c,dt)=>{pose(c,dt);vrLegsAnim(c,dt);if(c.__legs)c.g.position.y+=c.__legs.lift}}}});return r}}catch(e){}
+try{const __obC=obsBuildCat;obsBuildCat=function(){const was=obsCat.length;const r=__obC.apply(this,arguments);if(!was&&!obsCat.some(q=>q.n==='El mono con piernas'))obsCat.push({g:'🥽 REALIDAD VIRTUAL',n:'El mono con piernas',d:'Tu mono en el modo VR con piernas: camina con muslos, rodillas y pies',f:()=>{const o=mkChar('#52b43a',0,0,'mk');vrMkLegs(o);return{o,pose:(c,dt)=>{pose(c,dt);vrLegsAnim(c,dt);if(c.__legs){c.g.position.y+=c.__legs.lift;vrUpright(c);const Lg=c.__legs,am=Lg.amp||0;vrArmIK(c,[0,1].map(i=>({x:.08+Math.sin(Lg.ph+(i?0:Math.PI))*.32*am,y:.72+Math.max(0,Math.sin(Lg.ph+(i?0:Math.PI)))*.08*am,z:(i?1:-1)*.58})))}}}}});return r}}catch(e){}
+// 🦾 brazos estilo Bonelab: los brazos del mono llegan a donde están tus manos (con codos)
+function vrArmIK(c,H){if(!c||!c.arms)return;const sh=new THREE.Vector3(),el=new THREE.Vector3(),hp=new THREE.Vector3();
+c.arms.forEach((A,i)=>{const k=i?1:-1,q=H[i];if(!q||!A||(A.st&&A.st.visible))return;sh.set(0,1.25,k*.45);hp.set(q.x,q.y,q.z);const d=hp.distanceTo(sh),mx=1.15;if(d>mx)hp.sub(sh).multiplyScalar(mx/d).add(sh);
+const dd=Math.min(d,mx);el.copy(sh).lerp(hp,.5);const bend=Math.sqrt(Math.max(0,(mx/2)*(mx/2)-(dd/2)*(dd/2)));el.y-=bend*.8;el.z+=k*bend*.6;el.x-=bend*.2;
+A.hand.position.copy(hp);A.hand.rotation.set(0,0,0);if(A.el)A.el.position.copy(el);try{link(A.up,sh,el);link(A.fo,el,hp)}catch(e){}})}
+function vrUpright(c){try{if(c.body){c.body.rotation.z=0;c.body.rotation.x=0}if(c.hdG)c.hdG.position.x=0}catch(e){}}
 
 /* ---------- MULTIJUGADOR 2: cosméticos, mismos monstruos y seguir al amigo ---------- */
 var mp2Ch=-1,mp2Ct=0,mp2FolT=0,mp2FolCh=-1,mp2FarT=0,mp2Host=null,mp2Tg=[],mp2Warn=0;
@@ -7815,10 +7821,10 @@ setInterval(()=>{try{if(typeof modUpd==='function'||!document.createElement)retu
 function mp2VR(){if(typeof vrOn==='undefined'||!vrOn||!vrRig)return null;const Q=PL();if(!Q)return null;try{vrRig.updateMatrixWorld(true)}catch(e){}const f={x:Math.cos(pyaw),z:-Math.sin(pyaw)},r={x:Math.sin(pyaw),z:Math.cos(pyaw)},fl=(Q.fy||0);const h=[null,null];
 (vrGrips||[]).forEach(gr=>{const hd=gr.userData&&gr.userData.hd;if(!hd)return;const w=gr.getWorldPosition(new THREE.Vector3());const dx=w.x-Q.x,dy=w.y-fl-(vrMode==='gorilla'?vrGtY:0),dz=w.z-Q.z;h[hd==='left'?0:1]=[+(dx*r.x+dz*r.z).toFixed(2),+dy.toFixed(2),+(dx*f.x+dz*f.z).toFixed(2)]});
 return{h,y:+(vrMode==='gorilla'?vrGtY:0).toFixed(2),l:vrMode==='legs'?1:0}}
-function mp2VRShow(){Object.values(mpPeers).forEach(P=>{const v=P.st&&P.st.vr,c=P.c;if(!c||!c.g)return;if(v&&v.l&&typeof vrMkLegs==='function'){vrMkLegs(c);vrLegsAnim(c,1/30);if(c.__legs)c.g.position.y+=c.__legs.lift}else if(typeof vrLegsOff==='function'&&c.__legs)vrLegsOff(c);if(!v||!Array.isArray(v.h)){if(c.__vrH){c.__vrH.forEach(m=>{try{sc.remove(m)}catch(e){}});c.__vrH=null}return}
+function mp2VRShow(){Object.values(mpPeers).forEach(P=>{const v=P.st&&P.st.vr,c=P.c;if(!c||!c.g)return;if(v&&v.l&&typeof vrMkLegs==='function'){vrMkLegs(c);vrLegsAnim(c,1/30);if(c.__legs){c.g.position.y+=c.__legs.lift;vrUpright(c);const L=c.__legs.lift;if(Array.isArray(v.h))vrArmIK(c,v.h.map(q=>Array.isArray(q)?{x:q[2],y:q[1]-L,z:q[0]}:null))}}else if(typeof vrLegsOff==='function'&&c.__legs)vrLegsOff(c);if(!v||!Array.isArray(v.h)){if(c.__vrH){c.__vrH.forEach(m=>{try{sc.remove(m)}catch(e){}});c.__vrH=null}return}
 if(!c.__vrH){c.__vrH=[-1,1].map(k=>{const m=(typeof vrMkHand==='function')?vrMkHand(k):new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),new THREE.MeshStandardMaterial({color:'#3b3634'}));m.scale.setScalar(1.6);sc.add(m);return m})}
 const lift=+v.y||0;if(lift>0)c.g.position.y+=lift;const yaw=+P.st.yaw||0,f={x:Math.cos(yaw),z:-Math.sin(yaw)},r={x:Math.sin(yaw),z:Math.cos(yaw)},bx=c.g.position.x,by=c.g.position.y,bz=c.g.position.z;
-c.__vrH.forEach((m,i)=>{const q=v.h[i];if(!Array.isArray(q)){m.visible=false;return}m.visible=c.g.visible!==false;m.position.set(bx+r.x*q[0]+f.x*q[2],by+q[1],bz+r.z*q[0]+f.z*q[2]);m.rotation.set(0,yaw-Math.PI/2,0)})})}
+c.__vrH.forEach((m,i)=>{const q=v.h[i];if(!Array.isArray(q)||v.l){m.visible=false;return}m.visible=c.g.visible!==false;m.position.set(bx+r.x*q[0]+f.x*q[2],by+q[1],bz+r.z*q[0]+f.z*q[2]);m.rotation.set(0,yaw-Math.PI/2,0)})})}
 
 /* ---------- TEMPORADA 3 · capítulo 5: PROYECTO TITÁN ---------- */
 let s3e=false,s3eGo=false,s3eDone=false,s3ePh=0,tit3=null,tz3={},tFx=[],tFall=[],kneeHp=[20,20],armHp=[14,14],glassHp=8,heartOk=false,tsh3='',gen3=null;
