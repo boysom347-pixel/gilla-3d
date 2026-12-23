@@ -1,0 +1,30 @@
+# Temporada 8 · capítulo 8: LO GIGANTE DEL NORTE (chapPick 70) — solo GitHub; va después de patch133
+import re
+p='/mnt/user-data/outputs/monstruo-monos-juego.html';h=open(p).read()
+def rep(a,b,n=1):
+    global h
+    assert h.count(a)==n,(h.count(a),a[:80]);h=h.replace(a,b)
+S=open('/home/claude/t7/s8h.js').read()
+A="/* ---------- TEMPORADA 3 · capítulo 5: PROYECTO TITÁN ---------- */"
+rep(A,S+"\n"+A)
+rep("||(s8g&&s8gOK(x,z))","||(s8g&&s8gOK(x,z))||(s8h&&s8hOK(x,z))")
+rep("s8gUpd(dt);","s8gUpd(dt);s8hUpd(dt);")
+rep("if(s8f)s8fClean();if(s8g)s8gClean();","if(s8f)s8fClean();if(s8g)s8gClean();if(s8h)s8hClean();")
+n=h.count("&&!s8f&&!s8g){");assert n;rep("&&!s8f&&!s8g){","&&!s8f&&!s8g&&!s8h){",n)
+rep("||s8f||s8g)return;const S=monShadow;","||s8f||s8g||s8h)return;const S=monShadow;")
+rep("if(s8g||s8f||s8e||s8d||s8c)return 1;","if(s8h||s8g||s8f||s8e||s8d||s8c)return 1;")
+rep("s8g?s8gBpm():","s8h?s8hBpm():s8g?s8gBpm():")
+rep("s8g?s8gMus:","s8h?s8hMus:s8g?s8gMus:")
+rep("function newLv(){return s8g||","function newLv(){return s8h||s8g||")
+rep("if(ch3On&&s8g){if(cineCam||!s8gGo)return;","if(ch3On&&s8h){if(cineCam||!s8hGo)return;s8hAct();return}if(ch3On&&s8g){if(cineCam||!s8gGo)return;")
+rep("if(ch3On&&s8g&&!over&&me){","if(ch3On&&s8h&&!over&&me){const lv='❤'.repeat(Math.max(0,3-ch5Knock-(me.lost?1:0)));const lb=s8hGo?s8hActLabel():'';$('cd').textContent=!s8hGo?'':lv+s8hHud();$('act').className=lb&&T>s8hLampT?'on':'';$('act').textContent=lb||'👊';$('crh').style.display='none';return}if(ch3On&&s8g&&!over&&me){")
+rep("if(s8g)hit+=s8gPunch()}catch(e){}","if(s8g)hit+=s8gPunch();if(s8h)hit+=s8hPunch()}catch(e){}")
+rep("{id:'all_game',","{id:'s8_8',name:'🌅 Le teme al sol',desc:'Cruzaste la presa y viste a la Madre de la sangre negra.',hint:'Termina el capítulo 8 de la Temporada 8.'},{id:'all_game',")
+rep("chapPick===69?gameS8f():","chapPick===70?gameS8h():chapPick===69?gameS8f():")
+rep("chapPick===69?'🐒 TEMPORADA 8 · Cap 7: La fogata':","chapPick===70?'🐒 TEMPORADA 8 · Cap 8: Lo gigante del norte':chapPick===69?'🐒 TEMPORADA 8 · Cap 7: La fogata':")
+rep("%69+1","%70+1")
+rep("'🐒 EL ÚLTIMO MONO · Capítulo 7: La fogata']","'🐒 EL ÚLTIMO MONO · Capítulo 7: La fogata','🐒 EL ÚLTIMO MONO · Capítulo 8: Lo gigante del norte']")
+rep("63,64,65,66,67,68,69].includes","63,64,65,66,67,68,69,70].includes")
+rep("[63,64,65,66,67,68,69]]","[63,64,65,66,67,68,69,70]]")
+open(p,'w').write(h)
+open('/home/claude/game2.js','w').write(re.findall(r'<script>(.*?)</script>',h,re.S)[0])

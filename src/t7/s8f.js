@@ -131,7 +131,7 @@ await s8cLines(['Se sentaron junto al fuego. Solo se oían los grillos… y el f
 s8fPh=4;CAP.textContent='🐒💗 Kiko te mira, nerviosísimo…';s8fShowUI();
 await until(()=>over||s8fPh===5);s8fHideUI();if(over)return;
 /* la reacción */
-const ans=s8fAns;skipOn();const hearts=()=>{for(let i=0;i<24;i++)s8cSpark(K.x,1.6,K.z,i%2?'#ff7eb6':'#ffd0e4')};
+const ans=s8fAns;try{localStorage.setItem('mm_kiko7',ans)}catch(e){}skipOn();const hearts=()=>{for(let i=0;i<24;i++)s8cSpark(K.x,1.6,K.z,i%2?'#ff7eb6':'#ffd0e4')};
 if(ans==='yes'){await s8cLines(['🐒💗 Kiko: «¿En serio? …¿EN SERIO?» 😳','Kiko se puso rojo, se rió nervioso… y te dio un abrazo bien fuerte.','🐒💗 Kiko: «Gracias. Ahora sí siento que puedo con lo que sea.» 💗'],3.2);hearts();try{unlock('s8_7a')}catch(e){}}
 else if(ans==='friend'){await s8cLines(['🐒💗 Kiko: «…Amigos. Sí. Está bien.»','Se quedó callado un momento… y luego sonrió de verdad.','🐒💗 Kiko: «Mejor amigos para siempre, ¿eh? Eso también vale un montón.»'],3.2);try{unlock('s8_7b')}catch(e){}}
 else if(ans==='no'){await s8cLines(['🐒💗 Kiko: «¡¿Neta?!»','🐒💗 Kiko: «…Ya. Como quieras.»','Kiko se levantó enojado, se fue al otro lado de la fogata y no te volvió a hablar.'],3.2);K.x=TX15-2.6;K.z=-1;K.yaw=K.tyaw=Math.PI/2;try{unlock('s8_7c')}catch(e){}}
@@ -159,7 +159,7 @@ if(ans==='hate'){await until(()=>over||Math.hypot(me.x-K.x,me.z-K.z)<4||s8fPh===
   await fadeTo(1,.8);if(over)return;s8fBlobs.forEach(b=>{b.dead=true;b.g.visible=false});K.g.visible=false;s8fNico.g.visible=true;s8fLucho.g.visible=true;me.x=TX15+2;me.z=-1;s8fNico.x=me.x+2;s8fNico.z=me.z+1.5;s8fLucho.x=me.x+2.5;s8fLucho.z=me.z-.5;[s8fNico,s8fLucho].forEach(c=>{c.yaw=c.tyaw=Math.atan2(-(me.z-c.z),me.x-c.x)});
   cineCam=dt=>{handsG.visible=false;V1.set(me.x-1.5,2.1,me.z-2.2);cam.position.lerp(V1,Math.min(1,dt*1.5));cam.lookAt(me.x+1,1.2,me.z+.6)};await fadeTo(0,.8);skipOn();
   await s8cLines(['🐒 Lucho: «Ya regresamos… ¿y Kiko?»','…','🐒 Nico: «…Se fue, ¿verdad? Siempre supe que no era de fiar.» · 🐒 Lucho: «Nico… cállate.»','🐒 Nico: «Encontramos un rastro de sangre negra que va hacia el norte. Algo GIGANTE.»'],3.3);skipOff();if(over)return;
-  try{unlock('s8_7e')}catch(e){}await fadeTo(1,1);cineCam=null;s8fClean();await fadeTo(0,.3);
+  try{unlock('s8_7e')}catch(e){}try{localStorage.setItem('mm_kiko7','gone')}catch(e){}await fadeTo(1,1);cineCam=null;s8fClean();await fadeTo(0,.3);
   showMenu('🐒 TEMPORADA 8 · CAPÍTULO 7','LA FOGATA\nTe quedaste solo con Kiko y te dijo que le gustabas… y tú le dijiste que lo odiabas.\nSe fue corriendo al bosque, una gota negra lo atrapó… y no llegaste a tiempo.\n💔 Final secreto: Lo dejaste ir. Kiko reventó a la gota él solo, sin que nadie lo controlara… y se volvió MALO.\n«La próxima vez que me veas, no voy a ser tu amigo.»\nContinuará: Temporada 8 · Capítulo 8.','Jugar otra vez',null);return}
  if(K.grabbedBy){const H=K.grabbedBy;K.grabbedBy=null;s8fKillBlob(H);s8cSay('💥 ¡Le pegaste a la gota y soltó a Kiko!',1.6)}K.safe=true;K.mode='fight';s8cSay('🐒💗 Kiko: «¿…Viniste por mí? …Igual sigo enojado. ¡Pero pégales!»',3.4);obj('🖤 ¡Revienta las gotas negras! Quedan '+s8fBlobs.filter(b=>!b.dead).length)}
 await until(()=>over||s8fPh===8);if(over)return;try{s7cStop()}catch(e){}
