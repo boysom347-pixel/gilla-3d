@@ -1,0 +1,30 @@
+# Temporada 8 · capítulo 9: EL ORIGEN (chapPick 71) — solo GitHub; va después de patch134
+import re
+p='/mnt/user-data/outputs/monstruo-monos-juego.html';h=open(p).read()
+def rep(a,b,n=1):
+    global h
+    assert h.count(a)==n,(h.count(a),a[:80]);h=h.replace(a,b)
+S=open('/home/claude/t7/s8j.js').read()
+A="/* ---------- TEMPORADA 3 · capítulo 5: PROYECTO TITÁN ---------- */"
+rep(A,S+"\n"+A)
+rep("||(s8h&&s8hOK(x,z))","||(s8h&&s8hOK(x,z))||(s8j&&s8jOK(x,z))")
+rep("s8hUpd(dt);","s8hUpd(dt);s8jUpd(dt);")
+rep("if(s8g)s8gClean();if(s8h)s8hClean();","if(s8g)s8gClean();if(s8h)s8hClean();if(s8j)s8jClean();")
+n=h.count("&&!s8g&&!s8h){");assert n;rep("&&!s8g&&!s8h){","&&!s8g&&!s8h&&!s8j){",n)
+rep("||s8g||s8h)return;const S=monShadow;","||s8g||s8h||s8j)return;const S=monShadow;")
+rep("if(s8h||s8g||s8f||s8e||s8d||s8c)return 1;","if(s8j||s8h||s8g||s8f||s8e||s8d||s8c)return 1;")
+rep("s8h?s8hBpm():","s8j?s8jBpm():s8h?s8hBpm():")
+rep("s8h?s8hMus:","s8j?s8jMus:s8h?s8hMus:")
+rep("function newLv(){return s8h||","function newLv(){return s8j||s8h||")
+rep("if(ch3On&&s8h){if(cineCam||!s8hGo)return;","if(ch3On&&s8j){if(cineCam||!s8jGo)return;s8jAct();return}if(ch3On&&s8h){if(cineCam||!s8hGo)return;")
+rep("if(ch3On&&s8h&&!over&&me){","if(ch3On&&s8j&&!over&&me){const lv='❤'.repeat(Math.max(0,3-ch5Knock-(me.lost?1:0)));const lb=s8jGo?s8jActLabel():'';$('cd').textContent=!s8jGo?'':lv+s8jHud();$('act').className=lb&&T>s8jLampT?'on':'';$('act').textContent=lb||'👊';$('crh').style.display='none';return}if(ch3On&&s8h&&!over&&me){")
+rep("if(s8h)hit+=s8hPunch()}catch(e){}","if(s8h)hit+=s8hPunch();if(s8j)hit+=s8jPunch()}catch(e){}")
+rep("{id:'all_game',","{id:'s8_9',name:'🕳 El origen',desc:'Encontraste el corazón de la sangre negra.',hint:'Termina el capítulo 9 de la Temporada 8.'},{id:'all_game',")
+rep("chapPick===70?gameS8h():","chapPick===71?gameS8j():chapPick===70?gameS8h():")
+rep("chapPick===70?'🐒 TEMPORADA 8 · Cap 8: Lo gigante del norte':","chapPick===71?'🐒 TEMPORADA 8 · Cap 9: El origen':chapPick===70?'🐒 TEMPORADA 8 · Cap 8: Lo gigante del norte':")
+rep("%70+1","%71+1")
+rep("'🐒 EL ÚLTIMO MONO · Capítulo 8: Lo gigante del norte']","'🐒 EL ÚLTIMO MONO · Capítulo 8: Lo gigante del norte','🐒 EL ÚLTIMO MONO · Capítulo 9: El origen']")
+rep("63,64,65,66,67,68,69,70].includes","63,64,65,66,67,68,69,70,71].includes")
+rep("[63,64,65,66,67,68,69,70]]","[63,64,65,66,67,68,69,70,71]]")
+open(p,'w').write(h)
+open('/home/claude/game2.js','w').write(re.findall(r'<script>(.*?)</script>',h,re.S)[0])
