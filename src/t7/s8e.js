@@ -161,7 +161,7 @@ s8eTanks.forEach(t=>{t.broken=false;t.gl.visible=true;t.lq.visible=true;t.sil.vi
 s8eHid=[];sc.traverse(o=>{if((o.isPointLight||o.isSpotLight||o.isHemisphereLight)&&o.visible&&o!==S.LP){let p=o,mine=false;while(p){if(p===s8eG){mine=true;break}p=p.parent}if(!mine){o.visible=false;s8eHid.push(o)}}});
 try{if(!s7cTr.rob||!s7cTr.cru)s7cLd=false;s7cLoadTr()}catch(e){}
 // los verdaderos, dormidos en sus cápsulas
-s8eReal=[];[['Nico','#7a6a8a'],['Lucho','#9a8a6a'],['Kiko','#ff7eb6']].forEach(([nm,col],i)=>{const P=s8ePods[i];const c=s8eMon(col,P.x-TX14,P.z,-Math.PI/2);c.nm=nm;c.float=true;P.who=c;s8eReal.push(c);
+s8eReal=[];[['Nico','#7a6a8a'],['Lucho','#9a8a6a'],['Kiko','#ff7eb6']].forEach(([nm,col],i)=>{const P=s8ePods[i];mkCuteF=nm==='Kiko'?null:false;let c;try{c=s8eMon(col,P.x-TX14,P.z,-Math.PI/2)}finally{mkCuteF=null}c.nm=nm;c.float=true;P.who=c;s8eReal.push(c);
  if(nm==='Lucho'){try{const hm=new THREE.Mesh(new THREE.SphereGeometry(.34,12,8,0,6.3,0,1.5),s8cMat('#e8c33a'));hm.position.set(0,.18,0);c.hdG.add(hm)}catch(e){}}
  if(nm==='Kiko')try{s8cKikoPin(c)}catch(e){}});
 s8eCoco=s8eMon('#d88a3a',1.5,1.5,0);s8eCoco.follow=false;s8eCoco.g.visible=false;s8eTrail=[];s8eCopies=[];s8eBoss=null;
