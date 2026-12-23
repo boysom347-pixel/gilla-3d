@@ -3916,7 +3916,7 @@ const titan=()=>{const t=mkTitan(0,0);return{o:t,custom:'mech'}};
 const gor=()=>{const o=mkGor8(0,0);return{o,custom:'gor'}},bat=()=>{const o=mkBat8(0,0);return{o,custom:'bat'}},oct=()=>{const o=mkOct8(0,0);return{o,custom:'oct'}},twin=()=>{const o=mkTwin8(0,0);return{o:o.c,pose}},exp=()=>{const o=mkExp0();return{o,custom:'exp'}};
 const cero=()=>{const c=mkCero(0,0);return{o:c,pose}},ceroR=()=>{const c=mkCero(0,0);const A=c.arms[1];[A.up,A.fo,A.el].forEach(m=>{if(m&&m.material)m.material=M('#4a2a5a')});if(A.hand)A.hand.rotation.z=2.2;return{o:c,pose}};
 return[
-{n:'🐒 LOS MONOS',d:'Así cambió el modelo de los monos',it:[['Versión 1','El primer mono (juego 3D)',P(A,'mkChar',['#52b43a',0,0,'mk'])],['Versión 2','Con más detalles',P(Bm,'mkChar',['#52b43a',0,0,'mk'])],['Versión 3','El mono de ahora',CUR(mkChar,['#52b43a',0,0,'mk'])],['Mono Uno','Con FURIA (Temporada 2)',furia],['Mono Uno gigante','Su cuerpo creció (Temporada 3)',big]]},
+{n:'🐒 LOS MONOS',d:'Así cambió el modelo de los monos',it:[['Versión 1','El primer mono (juego 3D)',P(A,'mkChar',['#52b43a',0,0,'mk'])],['Versión 2','Con más detalles',P(Bm,'mkChar',['#52b43a',0,0,'mk'])],['Versión 3','El mono serio (Temporadas 1 a 7)',()=>{mkCuteF=false;try{return CUR(mkChar,['#52b43a',0,0,'mk'])()}finally{mkCuteF=null}}],['Versión 4','El mono tierno (Temporada 8)',()=>{mkCuteF=true;try{return CUR(mkChar,['#52b43a',0,0,'mk'])()}finally{mkCuteF=null}}],['Mono Uno','Con FURIA (Temporada 2)',furia],['Mono Uno gigante','Su cuerpo creció (Temporada 3)',big]]},
 {n:'🕸 LOS MONOS ATRAPADOS',d:'Enemigos del metro (Temporada 4)',it:[['Mono atrapado','Lo controla una araña',CUR(mkMetMon,[0,0])],['Mono atrapado','Otro más…',CUR(mkMetMon,[0,0])]]},
 {n:'👹 EL ORIGINAL',d:'El primer monstruo de todos · su nombre original es GRINNER',it:[['Versión 1','El primer monstruo',P(A,'mkMon')],['Versión 2','El Original de ahora (su nombre original: Grinner)',CUR(()=>wvReg(mkMon(),'gr'))]]},
 {n:'⛏ EL MINERO',d:'Antes le decían el Hachero · su nombre original es PICKAXE',it:[['Versión 1','El Hachero (con hacha)',P(Fm,'mkMon2')],['Versión 2','El Minero (su nombre original: Pickaxe)',CUR(()=>wvReg(mkMon2(),'pk'))]]},
@@ -8625,7 +8625,7 @@ const bal=new THREE.Group();bal.position.set(50,0,48.2);G.add(bal);s8cBox(bal,6,
 sc.add(G);return{G,tubes,tanks,pods,ring}}
 /* ---------- personajes ---------- */
 function s8eMon(col,x,z,yaw){const c=mkChar(col,TX14+x,z,'mk');chars=chars.filter(q=>q!==c);c.x=c.lx=TX14+x;c.z=c.lz=z;c.yaw=c.tyaw=yaw||0;c.mode='none';try{pose(c,.016)}catch(e){}return c}
-function s8eCopy(x,z){const c=s8eMon(['#3d4a3d','#4a3d4a','#3d3d4a','#4a4a3d'][(Math.random()*4)|0],x,z,0);try{redEyes(c)}catch(e){}try{bodyBlood(c,5,'#050505')}catch(e){}return{c,hp:2,st:'walk',atkCd:T+1,windE:0,stun:T+1.2,dead:false}}
+function s8eCopy(x,z){mkCuteF=false;let c;try{c=s8eMon(['#3d4a3d','#4a3d4a','#3d3d4a','#4a4a3d'][(Math.random()*4)|0],x,z,0)}finally{mkCuteF=null}try{redEyes(c)}catch(e){}try{bodyBlood(c,5,'#050505')}catch(e){}return{c,hp:2,st:'walk',atkCd:T+1,windE:0,stun:T+1.2,dead:false}}
 function s8eLookAt(c,x,z){c.yaw=c.tyaw=Math.atan2(-(z-c.z),x-c.x)}
 /* ---------- golpes ---------- */
 function s8ePunch(){if(!s8e||!s8eGo||!me)return 0;let hit=0;const pw=(typeof vrPow!=='undefined'?vrPow:1);
@@ -8758,7 +8758,7 @@ cineCam=dt=>{handsG.visible=false;V1.set(TX14+50,2.6,32);cam.position.lerp(V1,Ma
 await s8cLines(['Ahí estaban: tres cápsulas… y adentro, dormidos, NICO, LUCHO y KIKO. Los de VERDAD.','📢 Una grabación de Coco empezó a sonar: «Si estás oyendo esto… es porque me ganaste.»','📢 Coco: «Pero la sangre negra no es mía. Está VIVA… y aprende de todo lo que toca.»','📢 Coco: «Y ya te tocó a ti. PROTOCOLO ESPEJO: activado.»','La sangre negra de los tubos empezó a correr hacia la máquina del centro…'],3.3);skipOff();if(over)return
 /* tu copia sale de la máquina */
 tone(200,900,1.4,'sawtooth',.06);shake=1.2;flash=.6;cineCam=dt=>{handsG.visible=false;V1.set(TX14+50,2.2,32);cam.position.lerp(V1,Math.min(1,dt*2));cam.lookAt(TX14+50,1.3,37)};
-const bc=s8eMon('#52b43a',50,37,-Math.PI/2);try{redEyes(bc)}catch(e){}try{bodyBlood(bc,6,'#050505')}catch(e){}bc.g.scale.setScalar(1.12);const aura=new THREE.PointLight('#ff2020',0,6,1.6);sc.add(aura);
+mkCuteF=false;let bc;try{bc=s8eMon('#52b43a',50,37,-Math.PI/2)}finally{mkCuteF=null}try{redEyes(bc)}catch(e){}try{bodyBlood(bc,6,'#050505')}catch(e){}bc.g.scale.setScalar(1.12);const aura=new THREE.PointLight('#ff2020',0,6,1.6);sc.add(aura);
 s8eBoss={c:bc,hp:120,st:'walk',atkCd:T+2,windE:0,stun:T+1.6,dead:false,aura,dashT:T+3,fury:false,furyDone:false,tired:false};for(let k=0;k<40;k++)s8cSpark(TX14+50,1+Math.random()*2,37,'#30ffd0');
 CAP.className='furia';CAP.textContent='👤 TU COPIA';await sleep(2);CAP.className='';if(over)return
 cineCam=null;s8ePh=5;s8eGo=true;try{s7cPlay('rob')}catch(e){}obj('👊 ¡Pelea contra TU COPIA! Bloquea 🛡 y esquiva 💨');s8cSay('👤 Tu copia: «Hola… yo.»',2.4);
@@ -9085,7 +9085,45 @@ function mechFire(R,i){if(R&&R.arms[i])R.arms[i].rec=1}
 const COLS=['#52b43a','#e08a3a','#8a8f99','#e0c040','#c06ad0'];
 let chars=[];
 function mkChar(col,x,z,kind){const c=mkCharP(col,x,z,kind);if(kind=='sol')c.cosR={cabeza:'HardHat',espalda:'Backpack'};if(kind=='doc')c.cosR={cara:'OGGlasses',cuello:'Necktie'};if(!kind||kind=='mk'||kind=='sol'||kind=='doc')mkReg(c,col);return c}
-function mkCharP(col,x,z,kind){const g=new THREE.Group();g.rotation.order='YXZ';const F=FM(col),GR='#c6c9cf',GF=FM(GR);
+var mkCuteF=null;function mkCute(){if(mkCuteF!==null)return mkCuteF;try{if((typeof s8a!=='undefined'&&s8a)||(typeof s8b!=='undefined'&&s8b)||(typeof s8c!=='undefined'&&s8c)||(typeof s8d!=='undefined'&&s8d)||(typeof s8e!=='undefined'&&s8e))return true;return chapPick>=63&&chapPick<=69}catch(e){return false}}
+function mkCharP(col,x,z,kind){return mkCute()?mkCharPCute(col,x,z,kind):mkCharPOld(col,x,z,kind)}
+function mkCharPOld(col,x,z,kind){const g=new THREE.Group();g.rotation.order='YXZ';const F=FM(col),GR='#c6c9cf',GF=FM(GR);
+const fs=(r,sx,sy,sz,mt)=>{const m=new THREE.Mesh(sgeo(r),mt||F);m.scale.set(sx||1,sy||1,sz||1);return m};
+const body=new THREE.Group();body.position.y=.95;g.add(body);
+body.add(fs(.5,.86,1.06,.82));const chest=fs(.46,.8,.62,.92);chest.position.set(.02,.3,0);body.add(chest);
+[-1,1].forEach(k=>{const s=fs(.2);s.position.set(0,.3,k*.42);body.add(s)});
+const belly=fs(.36,.32,.8,.64,GF);belly.position.set(.33,-.02,0);body.add(belly);
+const hdG=new THREE.Group();hdG.position.y=1.65;g.add(hdG);hdG.add(fs(.4,.95,1,1));
+const brow=fs(.2,.62,.42,1.65);brow.position.set(.25,.17,0);hdG.add(brow);
+const face=fs(.3,.55,.82,1.05,GF);face.position.set(.25,-.02,0);hdG.add(face);
+const muz=fs(.18,.7,.62,1.1,GF);muz.position.set(.36,-.13,0);hdG.add(muz);
+[-1,1].forEach(k=>{const ear=fs(.17,.5,1,.32,GF);ear.position.set(-.02,.06,k*.41);hdG.add(ear);const ei=sph(.11,'#8b8f96',.35,.75,.22);ei.position.set(.02,.06,k*.445);hdG.add(ei);
+const w=sph(.085,'#f4f5f7',.6,1.05,1);w.position.set(.4,.08,k*.15);hdG.add(w);const ir=sph(.058,'#3a2a1c',.55,1,1);ir.position.set(.44,.075,k*.15);hdG.add(ir);
+const pu=sph(.032,'#050505',.5,1,1);pu.position.set(.468,.075,k*.15);hdG.add(pu);const hl=sph(.014,'#ffffff');hl.position.set(.476,.1,k*.135);hdG.add(hl);
+const ns=sph(.02,'#3a3a3e');ns.position.set(.47,-.07,k*.04);hdG.add(ns)});
+const mo=box(.015,.016,.17,'#2c2c30');mo.position.set(.485,-.18,0);hdG.add(mo);
+const neck=new THREE.Mesh(cgeo(.13),F);neck.visible=false;g.add(neck);const ns=sph(.15,'#b30f1c');ns.position.set(0,1.45,0);ns.visible=false;g.add(ns);
+const arms=[-1,1].map(k=>{const up=new THREE.Mesh(cgeo(.13),F),fo=new THREE.Mesh(cgeo(.115),F),el=fs(.13);
+const hand=new THREE.Group();hand.add(fs(.15,1.15,.8,.95));
+for(let j=0;j<4;j++){const f=new THREE.Mesh(cgeo(.042),GF);f.scale.y=.2;f.position.set(.2,-.07,(j-1.5)*.065);f.rotation.z=-1.9;hand.add(f)}
+const th=new THREE.Mesh(cgeo(.045),GF);th.scale.y=.16;th.position.set(.07,-.05,-k*.14);th.rotation.x=k*.9;hand.add(th);
+const st=sph(.15,'#b30f1c');st.position.set(0,1.25,k*.45);st.visible=false;g.add(up,fo,el,hand,st);return{up,fo,el,hand,st}});
+if(kind=='sol'){const OL='#4b5a35',DK='#2f3a22';
+const hm=new THREE.Mesh(new THREE.SphereGeometry(.45,22,10,0,Math.PI*2,0,Math.PI/2),M(OL));hm.position.y=.08;hdG.add(hm);
+const rim=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.05,24),M(DK));rim.position.y=.08;hdG.add(rim);
+const band=new THREE.Mesh(new THREE.CylinderGeometry(.457,.457,.08,24,1,true),M('#222'));band.position.y=.17;hdG.add(band);
+[-1,1].forEach(k=>{const s=box(.03,.32,.04,'#222');s.position.set(.16,-.1,k*.37);hdG.add(s)});
+const vest=new THREE.Mesh(new THREE.CylinderGeometry(.47,.44,.62,22),M(OL));vest.scale.z=.9;vest.position.y=.05;body.add(vest);
+[-.13,.13].forEach(zz=>{const pk=box(.08,.17,.19,DK);pk.position.set(.45,-.02,zz);body.add(pk)});
+const belt=new THREE.Mesh(new THREE.CylinderGeometry(.455,.455,.08,22),M('#2a2418'));belt.scale.z=.9;belt.position.y=-.27;body.add(belt);
+const strap=box(.05,.75,.08,'#2a2418');strap.position.set(.44,.05,0);strap.rotation.x=.7;body.add(strap);
+const GM=new THREE.MeshStandardMaterial({color:'#1d1f22',roughness:.35,metalness:.6}),gun=new THREE.Group(),gb=new THREE.Mesh(new THREE.BoxGeometry(.42,.11,.08),GM);gb.position.set(.2,.06,0);
+const br=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.3,10),GM);br.rotation.z=Math.PI/2;br.position.set(.55,.08,0);
+const gr=new THREE.Mesh(new THREE.BoxGeometry(.07,.16,.06),GM);gr.position.set(.06,-.04,0);gr.rotation.z=.25;const mg=new THREE.Mesh(new THREE.BoxGeometry(.07,.18,.06),M('#33363b'));mg.position.set(.24,-.06,0);
+const sg=new THREE.Mesh(new THREE.BoxGeometry(.12,.04,.03),GM);sg.position.set(.22,.135,0);gun.add(gb,br,gr,mg,sg);arms[1].hand.add(gun)}
+const sh=new THREE.Mesh(new THREE.CircleGeometry(.7,18),shM);sh.rotation.x=-Math.PI/2;sh.position.y=.03;g.add(sh);sc.add(g);
+const c={g,body,hdG,neck,ns,arms,type:'mk',kind,x,z,yaw:0,tyaw:0,ph:rnd()*6,fall:0,fallT:0,goal:null,walking:false,mode:'none',wt:rnd()*2,lost:0,gunOff:false,hd:0,hdOff:false,hid:false,dead:false,say:null,sayT:0,gap:1+rnd()*3,talk:null,col,hop:false,look:null,by:2.5};chars.push(c);return c}
+function mkCharPCute(col,x,z,kind){const g=new THREE.Group();g.rotation.order='YXZ';const F=FM(col),GR='#c6c9cf',GF=FM(GR);
 const fs=(r,sx,sy,sz,mt)=>{const m=new THREE.Mesh(sgeo(r),mt||F);m.scale.set(sx||1,sy||1,sz||1);return m};
 const body=new THREE.Group();body.position.y=.95;body.scale.set(.82,1,.82);g.add(body);
 body.add(fs(.5,.86,1.06,.82));const chest=fs(.46,.8,.62,.92);chest.position.set(.02,.3,0);body.add(chest);

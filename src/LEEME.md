@@ -29,3 +29,4 @@
 ## Capítulo 5 (hecho en el chat viejo)
 - `t7/s8e.js` + `patch131.py`: T8 cap. 5 "Los verdaderos" (chapPick 67, TX14=38000). Parte escondida del laboratorio: la computadora revela que el Nico y el Lucho traidores eran COPIAS; 4 copias con sangre negra; grabación de Coco activa el PROTOCOLO ESPEJO y la sangre negra hace TU COPIA (jefe con furia); rompes 3 cápsulas y liberas a los verdaderos Nico, Lucho y Kiko; recuerdos del cap. 1 con los modelos viejos (musMod('A')) y filtro sepia. Final: "en el charco negro de tu copia algo se movió" → cap. 6.
 - Tamaño: la versión de Braulio en Claude quedó a ~14 KB del límite de 32 MiB; ya no cabe nada más en Claude.
+- Modelos: `patch127.py` ahora guarda dos monos: `mkCharPOld` (serio, Temporadas 1-7) y `mkCharPCute` (tierno, Temporada 8). `mkCute()` elige por capítulo (chapPick 63-69 o flags s8a…s8e); `mkCuteF=true/false` lo fuerza (las copias del cap. 5 usan el serio).

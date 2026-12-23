@@ -55,7 +55,7 @@ const bal=new THREE.Group();bal.position.set(50,0,48.2);G.add(bal);s8cBox(bal,6,
 sc.add(G);return{G,tubes,tanks,pods,ring}}
 /* ---------- personajes ---------- */
 function s8eMon(col,x,z,yaw){const c=mkChar(col,TX14+x,z,'mk');chars=chars.filter(q=>q!==c);c.x=c.lx=TX14+x;c.z=c.lz=z;c.yaw=c.tyaw=yaw||0;c.mode='none';try{pose(c,.016)}catch(e){}return c}
-function s8eCopy(x,z){const c=s8eMon(['#3d4a3d','#4a3d4a','#3d3d4a','#4a4a3d'][(Math.random()*4)|0],x,z,0);try{redEyes(c)}catch(e){}try{bodyBlood(c,5,'#050505')}catch(e){}return{c,hp:2,st:'walk',atkCd:T+1,windE:0,stun:T+1.2,dead:false}}
+function s8eCopy(x,z){mkCuteF=false;let c;try{c=s8eMon(['#3d4a3d','#4a3d4a','#3d3d4a','#4a4a3d'][(Math.random()*4)|0],x,z,0)}finally{mkCuteF=null}try{redEyes(c)}catch(e){}try{bodyBlood(c,5,'#050505')}catch(e){}return{c,hp:2,st:'walk',atkCd:T+1,windE:0,stun:T+1.2,dead:false}}
 function s8eLookAt(c,x,z){c.yaw=c.tyaw=Math.atan2(-(z-c.z),x-c.x)}
 /* ---------- golpes ---------- */
 function s8ePunch(){if(!s8e||!s8eGo||!me)return 0;let hit=0;const pw=(typeof vrPow!=='undefined'?vrPow:1);
@@ -188,7 +188,7 @@ cineCam=dt=>{handsG.visible=false;V1.set(TX14+50,2.6,32);cam.position.lerp(V1,Ma
 await s8cLines(['Ahí estaban: tres cápsulas… y adentro, dormidos, NICO, LUCHO y KIKO. Los de VERDAD.','📢 Una grabación de Coco empezó a sonar: «Si estás oyendo esto… es porque me ganaste.»','📢 Coco: «Pero la sangre negra no es mía. Está VIVA… y aprende de todo lo que toca.»','📢 Coco: «Y ya te tocó a ti. PROTOCOLO ESPEJO: activado.»','La sangre negra de los tubos empezó a correr hacia la máquina del centro…'],3.3);skipOff();if(over)return
 /* tu copia sale de la máquina */
 tone(200,900,1.4,'sawtooth',.06);shake=1.2;flash=.6;cineCam=dt=>{handsG.visible=false;V1.set(TX14+50,2.2,32);cam.position.lerp(V1,Math.min(1,dt*2));cam.lookAt(TX14+50,1.3,37)};
-const bc=s8eMon('#52b43a',50,37,-Math.PI/2);try{redEyes(bc)}catch(e){}try{bodyBlood(bc,6,'#050505')}catch(e){}bc.g.scale.setScalar(1.12);const aura=new THREE.PointLight('#ff2020',0,6,1.6);sc.add(aura);
+mkCuteF=false;let bc;try{bc=s8eMon('#52b43a',50,37,-Math.PI/2)}finally{mkCuteF=null}try{redEyes(bc)}catch(e){}try{bodyBlood(bc,6,'#050505')}catch(e){}bc.g.scale.setScalar(1.12);const aura=new THREE.PointLight('#ff2020',0,6,1.6);sc.add(aura);
 s8eBoss={c:bc,hp:120,st:'walk',atkCd:T+2,windE:0,stun:T+1.6,dead:false,aura,dashT:T+3,fury:false,furyDone:false,tired:false};for(let k=0;k<40;k++)s8cSpark(TX14+50,1+Math.random()*2,37,'#30ffd0');
 CAP.className='furia';CAP.textContent='👤 TU COPIA';await sleep(2);CAP.className='';if(over)return
 cineCam=null;s8ePh=5;s8eGo=true;try{s7cPlay('rob')}catch(e){}obj('👊 ¡Pelea contra TU COPIA! Bloquea 🛡 y esquiva 💨');s8cSay('👤 Tu copia: «Hola… yo.»',2.4);
