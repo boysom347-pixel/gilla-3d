@@ -92,7 +92,7 @@ const rnd=Math.random,pick=a=>a[Math.floor(rnd()*a.length)],clamp=(v,a,b)=>Math.
 const $=id=>document.getElementById(id),cv=$('c'),WR=$('wrap'),UI=$('ui'),CAP=$('cap'),FD=$('fade'),FL=$('flash');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));
 const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1.6,.1,140);sc.add(cam);sc.fog=new THREE.Fog(0x101014,40,100);sc.background=new THREE.Color(0x101014);
-function rs(){const w=WR.clientWidth,h=WR.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;setFov()}function setFov(){cam.fov=cam.aspect<1?(pov?100:80):(pov?72:50);cam.updateProjectionMatrix()}addEventListener('resize',rs);rs();
+function rs(){if(R.xr&&R.xr.isPresenting)return;const w=WR.clientWidth,h=WR.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;setFov()}function setFov(){cam.fov=cam.aspect<1?(pov?100:80):(pov?72:50);cam.updateProjectionMatrix()}addEventListener('resize',rs);rs();
 /* ---------- sonido ---------- */
 let AC=null,on=false;
 function tone(a,b,d,ty,v){if(!on||!AC||!voiceOK(d))return;const o=AC.createOscillator(),n=AC.createGain(),T0=AC.currentTime;o.type=ty;o.frequency.setValueAtTime(Math.max(1,a),T0);o.frequency.exponentialRampToValueAtTime(Math.max(1,b),T0+d);n.gain.setValueAtTime(v,T0);n.gain.exponentialRampToValueAtTime(.001,T0+d);o.connect(n);n.connect(sfxBus());o.start(T0);o.stop(T0+d+.02)}
@@ -7670,6 +7670,76 @@ const S=TUT_STEPS[tutStep];let ok=false;try{ok=S.ok()}catch(e){}if(ok){tutD.wait
 // detectar cuando habla con un mono
 try{const __act=act;act=function(){if(tutOn){try{if(nearNPC())tutD.talk=true}catch(e){}}return __act.apply(this,arguments)}}catch(e){}
 
+/* ---------- 🥽 REALIDAD VIRTUAL (Meta Quest): modo con piernas y modo Gorilla Tag ---------- */
+var vrOn=false,vrMode='legs',vrRig=null,vrSess=null,vrPovOld=null,vrYaw=0,vrBtnPrev={},vrHands=[],vrGtY=0,vrVy=0,vrVel={x:0,z:0},vrHud=null,vrHudTx=null,vrHudCv=null,vrHudKey='',vrTurnLock=false,vrGrips=[],vrCtrls=[];
+const VR_TMP=new THREE.Vector3(),VR_Q=new THREE.Quaternion();
+function vrSupported(){return !!(navigator.xr&&navigator.xr.isSessionSupported)}
+// mano de mono peluda para cada control
+function vrMkHand(k){const g=new THREE.Group();const F=new THREE.MeshStandardMaterial({color:'#3b3634',roughness:.95}),S=new THREE.MeshStandardMaterial({color:'#5c4f49',roughness:.8}),N=new THREE.MeshStandardMaterial({color:'#1c1715',roughness:.4});
+const add=(geo,m,x,y,z,sx,sy,sz,p)=>{const q=new THREE.Mesh(geo,m);q.position.set(x,y,z);q.scale.set(sx||1,sy||1,sz||1);(p||g).add(q);return q};
+add(new THREE.SphereGeometry(.05,10,8),S,0,0,-.02,1.15,.55,1.25);// palma
+for(let i=0;i<14;i++)add(new THREE.SphereGeometry(.018,6,5),F,(Math.random()-.5)*.09,.022+Math.random()*.01,.02+(Math.random()-.5)*.08,1,.6,1.6);// pelo del dorso
+add(new THREE.CylinderGeometry(.04,.034,.14,10),F,0,.0,.1,1,1,1).rotation.x=Math.PI/2;// muñeca peluda
+for(let f=0;f<4;f++){const G=new THREE.Group();G.position.set((f-1.5)*.023,0,-.07);g.add(G);let z=0;for(let s=0;s<3;s++){const L=.03-s*.004;add(new THREE.CylinderGeometry(.011,.01,L,6),S,0,-s*.004,z-L/2,1,1,1,G).rotation.x=Math.PI/2;z-=L}add(new THREE.SphereGeometry(.009,6,5),N,0,-.012,z,1,.6,1,G);G.rotation.x=.35}
+const th=new THREE.Group();th.position.set(-k*.045,-.005,-.02);th.rotation.set(.2,0,-k*.7);g.add(th);add(new THREE.CylinderGeometry(.012,.011,.05,6),S,0,0,-.025,1,1,1,th).rotation.x=Math.PI/2;
+return g}
+function vrSetup(){if(vrRig)return;vrRig=new THREE.Group();sc.add(vrRig);R.xr.enabled=true;try{R.xr.setReferenceSpaceType('local-floor')}catch(e){}
+for(let i=0;i<2;i++){const gr=R.xr.getControllerGrip(i);vrRig.add(gr);vrGrips.push(gr);const c=R.xr.getController(i);vrRig.add(c);vrCtrls.push(c);
+ c.addEventListener('connected',e=>{const hd=e.data&&e.data.handedness;gr.userData.hd=hd;const h=vrMkHand(hd==='left'?-1:1);gr.children.slice().forEach(x=>gr.remove(x));gr.add(h);gr.userData.hand=h});c.addEventListener('disconnected',()=>{gr.userData.hd=null})}
+// letrero flotante con mensajes, objetivo y vidas
+vrHudCv=document.createElement('canvas');vrHudCv.width=1024;vrHudCv.height=384;vrHudTx=new THREE.CanvasTexture(vrHudCv);vrHud=new THREE.Mesh(new THREE.PlaneGeometry(.9,.34),new THREE.MeshBasicMaterial({map:vrHudTx,transparent:true,depthTest:false}));vrHud.renderOrder=999;vrHud.position.set(0,-.32,-1.1);vrHud.rotation.x=-.28;cam.add(vrHud);vrHud.visible=false}
+function vrHudDraw(){if(!vrHud)return;let cap='',ob='',lv='',mt='',ms='',mb='';try{cap=CAP.textContent||'';ob=$('obj').textContent||'';lv=$('liv').textContent||'';const mv=$('menu').style.display==='flex';if(mv){mt=$('mt').textContent;ms=$('ms').textContent;mb=$('mb').textContent}}catch(e){}
+const key=[cap,ob,lv,mt,ms,mb,vrMode].join('|');if(key===vrHudKey)return;vrHudKey=key;const g=vrHudCv.getContext('2d');g.clearRect(0,0,1024,384);g.fillStyle='rgba(10,8,18,.72)';g.beginPath();g.roundRect?g.roundRect(8,8,1008,368,28):g.rect(8,8,1008,368);g.fill();g.textAlign='center';
+const wrap=(t,y,size,col,maxL)=>{g.font='bold '+size+'px system-ui';g.fillStyle=col;const words=String(t).split(' ');let line='',n=0;for(const w of words){const tl=line?line+' '+w:w;if(g.measureText(tl).width>960&&line){g.fillText(line,512,y);y+=size*1.15;line=w;if(++n>=maxL)return y}else line=tl}if(line){g.fillText(line,512,y);y+=size*1.15}return y};
+if(mt){let y=wrap(mt,70,46,'#ffd060',2);y=wrap(ms.replace(/\n+/g,' · '),y+6,28,'#fff',4);wrap('A: '+mb+'      Y: salir de VR',350,30,'#7fe0ff',1)}
+else{let y=48;if(lv){g.font='bold 30px system-ui';g.fillStyle='#ff8080';g.textAlign='right';g.fillText(lv,1000,48);g.textAlign='center'}if(ob)y=wrap('🎯 '+ob,96,30,'#ffd060',3);if(cap)wrap(cap,Math.max(y+10,200),36,'#fff',3);g.font='22px system-ui';g.fillStyle='#9ab';g.fillText(vrMode==='gorilla'?'🦍 Brazos: muévete empujando el piso · Y: salir':'🦵 Joystick: caminar · Y: salir',512,362)}
+vrHudTx.needsUpdate=true}
+async function vrStart(m){vrMode=m||'legs';if(!vrSupported()){toast('🥽 Ábrelo en el navegador de tus Meta Quest',3);return}
+let ok=false;try{ok=await navigator.xr.isSessionSupported('immersive-vr')}catch(e){}if(!ok){toast('🥽 Este navegador no tiene VR. Ábrelo en tus Meta Quest.',3);return}
+vrSetup();try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});vrSess=s;await R.xr.setSession(s);
+ s.addEventListener('end',vrEnd);vrOn=true;vrPovOld=pov;pov=true;vrRig.add(cam);vrYaw=pyaw-Math.PI/2;vrGtY=0;vrVy=0;vrVel={x:0,z:0};vrHud.visible=true;vrHudKey='';
+ R.setAnimationLoop((t,f)=>loop(t,f||true));toast(vrMode==='gorilla'?'🦍 ¡Modo Gorilla Tag!':'🦵 ¡Modo VR con piernas!',2.5)}catch(e){toast('🥽 No se pudo entrar a VR',2.5);console.log('VR ERR',e&&e.message)}}
+function vrEnd(){if(!vrOn)return;vrOn=false;vrSess=null;try{R.setAnimationLoop(null)}catch(e){}sc.add(cam);cam.position.set(0,1.6,0);cam.rotation.set(0,0,0);if(vrHud)vrHud.visible=false;if(vrPovOld!==null)pov=vrPovOld;try{if(me&&me.g)me.g.visible=true}catch(e){}try{rs()}catch(e){}last=performance.now()}
+function vrExit(){try{if(vrSess)vrSess.end()}catch(e){vrEnd()}}
+function vrPads(){const o={};try{(vrSess&&vrSess.inputSources||[]).forEach(s=>{if(s.gamepad&&s.handedness)o[s.handedness]=s.gamepad})}catch(e){}return o}
+function vrPress(id,on,fn){const was=vrBtnPrev[id];vrBtnPrev[id]=on;if(on&&!was){try{fn()}catch(e){}}}
+function vrUpd(dt){if(!vrOn||!me)return;const P=vrPads(),L=P.left,Rr=P.right;const ax=(g,i)=>g&&g.axes&&g.axes.length>i?g.axes[i]:0,bt=(g,i)=>!!(g&&g.buttons&&g.buttons[i]&&g.buttons[i].pressed);
+const menuV=(()=>{try{return $('menu').style.display==='flex'}catch(e){return false}})();
+// botones
+vrPress('Y',bt(L,5),()=>vrExit());
+if(menuV){vrPress('A',bt(Rr,4),()=>{try{$('mb').click()}catch(e){}});return}
+vrPress('A',bt(Rr,4),()=>doDodge());vrPress('B',bt(Rr,5),()=>{const n=nearNPC();if(n)follow(n)});
+vrPress('RT',bt(Rr,0),()=>{try{doPunch()}catch(e){}try{fphPunch()}catch(e){}});vrPress('RG',bt(Rr,1),()=>act());
+const lt=bt(L,0);vrPress('LT',lt,()=>doBlock());blkHeld=lt;
+vrPress('LG',bt(L,1),()=>{if((mode==='monstruo'||s8b)&&!over){crouch=!crouch;if(crouch)sprintT=0}});vrPress('X',bt(L,4),()=>{try{if(s8b&&typeof s8bRunOn!=='undefined'){s8bRunOn=!s8bRunOn}else doSprint()}catch(e){}});
+// girar a saltos con el joystick derecho
+const rx=ax(Rr,2);if(Math.abs(rx)>.7){if(!vrTurnLock){vrTurnLock=true;vrYaw-=Math.sign(rx)*Math.PI/6}}else if(Math.abs(rx)<.3)vrTurnLock=false;
+// la cabeza manda hacia dónde vas
+try{const xc=R.xr.getCamera(cam);xc.matrixWorld.decompose(VR_TMP,VR_Q,new THREE.Vector3());const fw=new THREE.Vector3(0,0,-1).applyQuaternion(VR_Q);pyaw=Math.atan2(-fw.z,fw.x);ppitch=0}catch(e){}
+if(vrMode==='legs'){input.jx=ax(L,2);input.jy=-ax(L,3);if(Math.hypot(input.jx,input.jy)<.15){input.jx=input.jy=0}}
+else{input.jx=input.jy=0;vrGorilla(dt)}}
+// 🦍 empujar el piso con los brazos para moverte y aventarte
+function vrGorilla(dt){const Q=PL();if(!Q||over||cineCam)return;vrRig.updateMatrixWorld(true);const floor=(Q.fy||0);let mx=0,mz=0,my=0,n=0;const c=Math.cos(vrYaw),s=Math.sin(vrYaw);
+vrGrips.forEach(gr=>{if(!gr.userData.hd)return;const lp=gr.position;const wy=vrRig.position.y+lp.y;const touch=wy<floor+.07;const prev=gr.userData.prev;if(touch&&prev&&gr.userData.touch){const dx=lp.x-prev.x,dy=lp.y-prev.y,dz=lp.z-prev.z;// local → mundo (giro del rig)
+ mx+=-(dx*c+dz*s);mz+=-(-dx*s+dz*c);my+=-dy;n++}gr.userData.prev={x:lp.x,y:lp.y,z:lp.z};gr.userData.touch=touch;if(touch&&!gr.userData.wasT){try{tone(110,80,.05,'square',.04)}catch(e){}}gr.userData.wasT=touch});
+if(n){mx/=n;mz/=n;my/=n;const ox=Q.x,oz=Q.z;Q.x+=mx;Q.z+=mz;try{obstacles(Q);moveClamp(Q,ox,oz)}catch(e){}vrGtY=Math.max(0,Math.min(2.6,vrGtY+Math.max(0,my)));const k=Math.min(1,dt*12);vrVel.x+=(mx/dt-vrVel.x)*k;vrVel.z+=(mz/dt-vrVel.z)*k;vrVy=Math.max(0,my/dt);Q.walking=Math.hypot(mx,mz)/dt>.4}
+else{const sp=Math.hypot(vrVel.x,vrVel.z);if(sp>9){vrVel.x*=9/sp;vrVel.z*=9/sp}if(vrGtY>0||vrVy>0){vrVy-=9.8*dt;vrGtY+=vrVy*dt;if(vrGtY<=0){vrGtY=0;vrVy=0;vrVel.x*=.4;vrVel.z*=.4}}else{const d=Math.exp(-4*dt);vrVel.x*=d;vrVel.z*=d}
+ const ox=Q.x,oz=Q.z;Q.x+=vrVel.x*dt;Q.z+=vrVel.z*dt;try{obstacles(Q);moveClamp(Q,ox,oz)}catch(e){}Q.walking=sp>.4}}
+// antes de dibujar: el rig va donde está tu mono
+function vrPre(){const Q=PL();if(!Q)return;vrRig.position.set(Q.x,(Q.fy||0)+(vrMode==='gorilla'?vrGtY:0),Q.z);vrRig.rotation.set(0,vrYaw,0);try{handsG.visible=false}catch(e){}
+try{if(me&&me.g){if(vrMode==='legs'&&Q===me){me.g.visible=true;me.g.position.x-=Math.cos(pyaw)*.3;me.g.position.z+=Math.sin(pyaw)*.3}else if(Q===me)me.g.visible=false}}catch(e){}
+vrHudDraw()}
+try{const __R1=R.render.bind(R);R.render=function(s,c){if(vrOn&&c===cam){try{vrPre()}catch(e){}}return __R1(s,c)}}catch(e){}
+// botón 🥽 en el menú
+setTimeout(function vrBtn(){if(!document.getElementById)return;const r=document.getElementById('nmRun');if(!r){setTimeout(vrBtn,700);return}if(document.getElementById('nmVR'))return;const b=document.createElement('button');b.className='nb cA';b.id='nmVR';b.innerHTML='🥽 Realidad virtual<small>Meta Quest</small>';b.onclick=()=>vrPanel();const t=document.getElementById('nmTut')||document.getElementById('nmMp')||r;t.insertAdjacentElement('afterend',b)},1100);
+function vrPanel(){let P=document.getElementById('vrP');if(P){P.style.display='flex';return}P=document.createElement('div');P.id='vrP';P.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:14px;font-family:system-ui';
+const B='display:block;width:100%;font-size:18px;padding:14px;margin:8px 0;border-radius:14px;border:0;font-weight:800;color:#fff';
+P.innerHTML='<div style="max-width:380px;width:100%;background:#16122a;border:3px solid #7fe0ff;border-radius:18px;padding:18px;color:#fff;text-align:center"><div style="font:900 24px system-ui;color:#7fe0ff">🥽 Realidad virtual</div><div style="font-size:14px;opacity:.8;margin:6px 0 10px">Ponte los lentes, abre este link en el navegador del Quest y elige un modo. Si no estás en un capítulo, entra al capítulo de tu partida.</div><button id="vrL" style="'+B+';background:#3a6ad8">🦵 VR con piernas<br><small style="font-weight:400">joystick para caminar · ves tu cuerpo</small></button><button id="vrG" style="'+B+';background:#8a50d0">🦍 Estilo Gorilla Tag<br><small style="font-weight:400">te mueves empujando el piso con los brazos</small></button><div style="font-size:13px;opacity:.75;text-align:left;margin-top:8px;line-height:1.4">🎮 Gatillo derecho: pegar · Grip derecho: hablar · A: esquivar · B: ¡sígueme! · Gatillo izquierdo: bloquear · Grip izquierdo: agacharse · X: correr · Joystick derecho: girar · Y: salir de VR</div><button id="vrX" style="'+B+';background:#555">Cerrar</button></div>';
+document.body.appendChild(P);const go=m=>{P.style.display='none';let inG=false;try{inG=mpInGame()}catch(e){}if(!inG){try{startGame()}catch(e){}}vrStart(m)};
+document.getElementById('vrL').onclick=()=>go('legs');document.getElementById('vrG').onclick=()=>go('gorilla');document.getElementById('vrX').onclick=()=>{P.style.display='none'}}
+// botón 🥽 dentro del juego (arriba a la izquierda)
+setInterval(()=>{try{if(!document.createElement)return;let b=document.getElementById('vrIn');if(!b){b=document.createElement('div');b.id='vrIn';b.textContent='🥽 VR';b.style.cssText='position:fixed;left:8px;top:120px;z-index:9989;background:rgba(30,30,60,.75);color:#fff;font:bold 13px system-ui;padding:6px 9px;border-radius:12px;display:none';b.onclick=()=>vrPanel();document.body.appendChild(b)}let menu=true;try{menu=$('menu').style.display==='flex'}catch(e){}b.style.display=(!vrOn&&me&&!menu&&vrSupported())?'block':'none'}catch(e){}},800);
+
 /* ---------- MULTIJUGADOR 2: cosméticos, mismos monstruos y seguir al amigo ---------- */
 var mp2Ch=-1,mp2Ct=0,mp2FolT=0,mp2FolCh=-1,mp2FarT=0,mp2Host=null,mp2Tg=[],mp2Warn=0;
 function mp2Cos(){const o={};try{COSL.forEach(([k,,it])=>{const v=cosSel&&cosSel[k];if(v&&it.some(q=>q[0]===v))o[k]=v})}catch(e){}return o}
@@ -8375,9 +8445,9 @@ $('pov').onclick=()=>{pov=!pov;setFov();$('pov').textContent=pov?'👁 Cámara: 
 $('rst').onclick=()=>startGame();$('mb2').onclick=()=>startGame(mode==='monstruo'?'mono':'monstruo');
 /* ---------- bucle ---------- */
 let last=performance.now();try{wvLoad()}catch(e){}
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;try{nmSync()}catch(e){}try{svWatch()}catch(e){}try{fphUpd(dt)}catch(e){if(!window.__fphE){window.__fphE=1;console.log('FPH ERR',e&&e.stack)}}
+function loop(now,xf){if(vrOn&&!xf){requestAnimationFrame(loop);return}if(!xf)requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;try{nmSync()}catch(e){}try{svWatch()}catch(e){}try{fphUpd(dt)}catch(e){if(!window.__fphE){window.__fphE=1;console.log('FPH ERR',e&&e.stack)}}
 sleepers=sleepers.filter(w=>{if(T>=w.t){w.r();return false}return true});untils=untils.filter(w=>{if(w.f()){w.r();return false}return true});try{wvUpd(dt)}catch(e){}try{cvUpd(dt)}catch(e){}try{bunUpd(dt)}catch(e){}if(dsOn){dsLoop(dt);return}if(creOn){creLoop(dt);return}if(obsOn){obsLoop(dt);return}
-updDuct(dt);updArc(dt);updMinis(dt);shadowFx(dt);updFCars(dt);chars.forEach(c=>{if(c!==me)ai(c,dt)});monAI(dt);ch1Upd(dt);ch2Upd(dt);ch3Upd(dt);mineUpd(dt);origUpd(dt);islandUpd(dt);finalUpd(dt);ch5Upd(dt);ch5bUpd(dt);ch5cUpd(dt);ch6Upd(dt);ch6bUpd(dt);ch6cUpd(dt);ch7Upd(dt);ch7bUpd(dt);ch7cUpd(dt);ch8aUpd(dt);ch8bUpd(dt);ch8cUpd(dt);ch9pUpd(dt);ch9aUpd(dt);ch9bUpd(dt);ch9cUpd(dt);secUpd(dt);ch10aUpd(dt);ch10bUpd(dt);ch10cUpd(dt);bossUpd(dt);s2aUpd(dt);s2bUpd(dt);s2cUpd(dt);s2dUpd(dt);s2eUpd(dt);s2fUpd(dt);s3aUpd(dt);s3dUpd(dt);s3eUpd(dt);musUpd(dt);angUpd(dt);s4aUpd(dt);s4bUpd(dt);s4cUpd(dt);s4dUpd(dt);s4eUpd(dt);s5aUpd(dt);s5bUpd(dt);s5cUpd(dt);s5dUpd(dt);s5eUpd(dt);s6aUpd(dt);s6bUpd(dt);s6cUpd(dt);s6dUpd(dt);s6eUpd(dt);s7aUpd(dt);s7bUpd(dt);s7cUpd(dt);s7tUpd(dt);s8aUpd(dt);s8bUpd(dt);try{mpUpd(dt)}catch(e){}try{tutUpd(dt)}catch(e){}try{mp2Upd(dt)}catch(e){if(!window.__mp2E){window.__mp2E=1;console.log('MP2 ERR',e&&e.stack)}}blkHoldUpd();if(mecha8&&mecha8.visible)mechAnim(rig8,dt);if(ch3On&&cdOn&&!over)cd-=dt;if(inv>0)inv-=dt;movePlayer(dt);
+updDuct(dt);updArc(dt);updMinis(dt);shadowFx(dt);updFCars(dt);chars.forEach(c=>{if(c!==me)ai(c,dt)});monAI(dt);ch1Upd(dt);ch2Upd(dt);ch3Upd(dt);mineUpd(dt);origUpd(dt);islandUpd(dt);finalUpd(dt);ch5Upd(dt);ch5bUpd(dt);ch5cUpd(dt);ch6Upd(dt);ch6bUpd(dt);ch6cUpd(dt);ch7Upd(dt);ch7bUpd(dt);ch7cUpd(dt);ch8aUpd(dt);ch8bUpd(dt);ch8cUpd(dt);ch9pUpd(dt);ch9aUpd(dt);ch9bUpd(dt);ch9cUpd(dt);secUpd(dt);ch10aUpd(dt);ch10bUpd(dt);ch10cUpd(dt);bossUpd(dt);s2aUpd(dt);s2bUpd(dt);s2cUpd(dt);s2dUpd(dt);s2eUpd(dt);s2fUpd(dt);s3aUpd(dt);s3dUpd(dt);s3eUpd(dt);musUpd(dt);angUpd(dt);s4aUpd(dt);s4bUpd(dt);s4cUpd(dt);s4dUpd(dt);s4eUpd(dt);s5aUpd(dt);s5bUpd(dt);s5cUpd(dt);s5dUpd(dt);s5eUpd(dt);s6aUpd(dt);s6bUpd(dt);s6cUpd(dt);s6dUpd(dt);s6eUpd(dt);s7aUpd(dt);s7bUpd(dt);s7cUpd(dt);s7tUpd(dt);s8aUpd(dt);s8bUpd(dt);try{mpUpd(dt)}catch(e){}try{tutUpd(dt)}catch(e){}try{vrUpd(dt)}catch(e){if(!window.__vrE){window.__vrE=1;console.log('VR ERR',e&&e.stack)}}try{mp2Upd(dt)}catch(e){if(!window.__mp2E){window.__mp2E=1;console.log('MP2 ERR',e&&e.stack)}}blkHoldUpd();if(mecha8&&mecha8.visible)mechAnim(rig8,dt);if(ch3On&&cdOn&&!over)cd-=dt;if(inv>0)inv-=dt;movePlayer(dt);
 [...chars,mon,mon2,...horde.filter(x=>x!==mon&&x!==mon2),...(tox.active?[tox]:[])].forEach(c=>{if(c===me){pose(c,dt);return}const ox=c.x,oz=c.z;step(c,dt);if(!c.ghost)obstacles(c);moveClamp(c,ox,oz);pose(c,dt)});glitchMon();updStuns();ch1Post();if(car)updCar(dt);
 const blk=doorT<doorO&&doorO<=.55&&mon.active&&!mon.dead&&Math.abs(mon.x-9)<2.6&&Math.abs(mon.z+4.55)<1.3;if(!blk)doorO+=Math.sign(doorT-doorO)*Math.min(Math.abs(doorT-doorO),dt*1.6);doorMesh.position.set(9+(doorShake>0?(rnd()-.5)*.15:0),2.8+doorO*5.6,-4.55);doorShake=Math.max(0,doorShake-dt);btnM.color.set(btn?'#22c55e':'#ef4444');btnIM.color.set(btnIn?'#22c55e':'#ef4444');
 const d2b=door2T<door2O&&door2O<=.55&&mon.active&&!mon.dead&&Math.abs(mon.x-9)<2.6&&Math.abs(mon.z+49)<1.4;if(!d2b)door2O+=Math.sign(door2T-door2O)*Math.min(Math.abs(door2T-door2O),dt*1.8);if(door2M)door2M.position.y=3+door2O*6.6;btn2M.color.set(btn2In?'#22c55e':'#ef4444');
