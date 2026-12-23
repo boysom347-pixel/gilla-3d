@@ -9131,7 +9131,7 @@ CAP.textContent='Siguiendo el rastro…';await sleep(.05);
 if(!s8hG){const B=s8hBuild();s8hG=B.G;const S=s8hL;S.LP=new THREE.PointLight('#fff2d8',.7,10,1.8);sc.add(S.LP);S.LS=new THREE.DirectionalLight('#ffd0a0',0);S.LS.position.set(TX16+200,40,-40);sc.add(S.LS);S.LM=new THREE.PointLight('#8aa0d0',.6,140,1);S.LM.position.set(TX16+40,40,-20);sc.add(S.LM)}
 s8hG.visible=true;['LP','LS','LM'].forEach(k=>s8hL[k].visible=true);s8hL.LS.intensity=0;
 s8hHid=[];sc.traverse(o=>{if((o.isPointLight||o.isSpotLight||o.isHemisphereLight||o.isDirectionalLight)&&o.visible&&o!==s8hL.LP&&o!==s8hL.LS&&o!==s8hL.LM){let p=o,mine=false;while(p){if(p===s8hG){mine=true;break}p=p.parent}if(!mine){o.visible=false;s8hHid.push(o)}}});
-try{if(!s7cTr.grn||!s7cTr.rob)s7cLd=false;s7cLoadTr()}catch(e){}
+try{if(!s7cTr.grn||!s7cTr.lms)s7cLd=false;s7cLoadTr()}catch(e){}
 const mkF=(col,x,z,cute)=>{mkCuteF=cute;let c;try{c=mkChar(col,TX16+x,z,'mk')}finally{mkCuteF=null}chars=chars.filter(q=>q!==c);c.x=c.lx=TX16+x;c.z=c.lz=z;c.mode='none';return c};
 const ni=mkF('#7a6a8a',0,-1.2,false),lu=mkF('#9a8a6a',0,1.2,false);try{const hm=new THREE.Mesh(new THREE.SphereGeometry(.34,12,8,0,6.3,0,1.5),s8cMat('#e8c33a'));hm.position.set(0,.18,0);lu.hdG.add(hm)}catch(e){}s8hTeam=[ni,lu];
 let ki=null;if(!gone){ki=mkF('#ff7eb6',-1,0,true);try{s8cKikoPin(ki)}catch(e){}s8hTeam.push(ki)}
@@ -9158,7 +9158,7 @@ tone(40,25,3,'sawtooth',.09);const r0=T;await until(()=>{const a=Math.min(1,(T-r
 CAP.className='furia';CAP.textContent='🖤 LA MADRE DE LA SANGRE NEGRA';shake=1.6;await sleep(2.6);CAP.className='';if(over)return;
 await s8cLines(['🐒 Lucho: «¡Es del tamaño de un EDIFICIO! ¡Tiene todas las caras de las copias!»','🐒 Nico: «¡No hay forma de ganarle! ¡Crucen la presa, la salida está del otro lado!»',gone?'🐒 Lucho: «¡CORRAN!»':'🐒💗 Kiko: «¡CORRAN, CORRAN, CORRAN!»'],3);skipOff();if(over)return;
 /* huir por la cortina de la presa */
-cineCam=null;s8hPh=4;s8hGo=true;s8hSlamT=T+1.5;try{s7cPlay('rob')}catch(e){}obj('🏃 ¡Cruza la presa! Esquiva los tentáculos (los círculos rojos)');s8cSay('⚠ ¡Cuidado con los círculos rojos: ahí va a pegar un tentáculo!',3);
+cineCam=null;s8hPh=4;s8hGo=true;s8hSlamT=T+1.5;try{s7cPlay('lms')}catch(e){}obj('🏃 ¡Cruza la presa! Esquiva los tentáculos (los círculos rojos)');s8cSay('⚠ ¡Cuidado con los círculos rojos: ahí va a pegar un tentáculo!',3);
 let midDone=false;await until(()=>{if(!midDone&&me.z<-30){midDone=true;for(let i=0;i<2;i++){const B=mkBlob(.8);sc.add(B.g);B.x=TX16+69;B.z=me.z-6-i*3;B.stun=T+1;B.hp=2;B.atkCd=0;s8hBlobs.push(B)}s8cSay('🐒 Lucho: «¡Le salen gotas de la boca! ¡Pásenles por un lado o péguenles!»',3)}return over||s8hPh===5});if(over)return;try{s7cStop()}catch(e){}
 /* el amanecer */
 s8hGo=false;if(s8hSlam){try{sc.remove(s8hSlam.ring);sc.remove(s8hSlam.ten)}catch(e){}s8hSlam=null}s8hBlobs.forEach(b=>{b.dead=true;b.g.visible=false});
