@@ -7739,6 +7739,9 @@ document.body.appendChild(P);const go=m=>{P.style.display='none';let inG=false;t
 document.getElementById('vrL').onclick=()=>go('legs');document.getElementById('vrG').onclick=()=>go('gorilla');document.getElementById('vrX').onclick=()=>{P.style.display='none'}}
 // botón 🥽 dentro del juego (arriba a la izquierda)
 setInterval(()=>{try{if(!document.createElement)return;let b=document.getElementById('vrIn');if(!b){b=document.createElement('div');b.id='vrIn';b.textContent='🥽 VR';b.style.cssText='position:fixed;left:8px;top:120px;z-index:9989;background:rgba(30,30,60,.75);color:#fff;font:bold 13px system-ui;padding:6px 9px;border-radius:12px;display:none';b.onclick=()=>vrPanel();document.body.appendChild(b)}let menu=true;try{menu=$('menu').style.display==='flex'}catch(e){}b.style.display=(!vrOn&&me&&!menu&&vrSupported())?'block':'none'}catch(e){}},800);
+// en VR con piernas, que tu propio mono de GILLA sí se anime (si no, queda en pose de T)
+try{const __mkU=mkUpd;mkUpd=function(){try{if(vrOn&&vrMode==='legs'&&me&&me.g&&PL()===me)me.g.visible=true}catch(e){}return __mkU.apply(this,arguments)}}catch(e){}
+try{const __wvU=wvUpd;wvUpd=function(dt){try{if(vrOn&&vrMode==='legs'&&me&&me.g&&PL()===me)me.g.visible=true}catch(e){}return __wvU.apply(this,arguments)}}catch(e){}
 
 /* ---------- MULTIJUGADOR 2: cosméticos, mismos monstruos y seguir al amigo ---------- */
 var mp2Ch=-1,mp2Ct=0,mp2FolT=0,mp2FolCh=-1,mp2FarT=0,mp2Host=null,mp2Tg=[],mp2Warn=0;
