@@ -1,0 +1,25 @@
+/* ---------- LA TIENDA · tutorial (la primera vez) ---------- */
+var s8tShown=false;
+function s8tSeen(){try{return localStorage.getItem('mm_tut64')==='1'}catch(e){return s8tShown}}
+var s8tLast=0;function s8tTap(el,fn){if(!el)return;const go=e=>{try{e.preventDefault();e.stopPropagation()}catch(x){}const t=Date.now();if(t-s8tLast<350)return;s8tLast=t;fn()};el.addEventListener('pointerup',go);el.addEventListener('touchend',go);el.addEventListener('click',go)}
+['pointerdown','touchstart','touchmove','pointermove'].forEach(ev=>{try{window.addEventListener(ev,e=>{if(document.getElementById('s8tP')&&e.target&&e.target.closest&&e.target.closest('#s8tP'))e.stopPropagation()},true)}catch(e){}});
+function s8tShow(force){if(!force&&(s8tShown||s8tSeen()))return;s8tShown=true;try{localStorage.setItem('mm_tut64','1')}catch(e){}
+if(!document.body||!document.createElement)return;const old=document.getElementById('s8tP');if(old)old.remove();
+const P=document.createElement('div');P.id='s8tP';P.style.cssText='position:fixed;inset:0;z-index:2147483000;pointer-events:auto;touch-action:manipulation;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:14px;font-family:system-ui';
+const steps=[['🕹️','Muévete','Con el círculo de abajo a la izquierda. Para voltear a ver, arrastra el dedo en la pantalla.'],
+['🔌','Junta los fusibles','Arriba dice en qué tienda y en qué piso están, y la flecha ↖️ te dice para dónde ir. Cada fusible te da ❤️ una vida.'],
+['🛗','Usa los elevadores','Párate enfrente de la puerta y toca el botón para llamarlo. Adentro elige el piso.'],
+['🧍','Cuidado con los Manikis','Te ven si estás enfrente de ellos y te oyen si corres. Toca «Agacharse» para que no te vean. Si te persiguen, ¡toca «Correr»!'],
+['🏚','El Inquilino','Si ves una sombra o una mano en una vitrina, ¡voltéalo a ver! Se esconde. Si lo ignoras, rompe el vidrio y te persigue.'],
+['🚪','Escapa','Con todos los fusibles ve a SEGURIDAD, prende la luz y sal con Coco por la salida.']];
+let i=0;const box=document.createElement('div');box.style.cssText='max-width:360px;width:100%;background:#1a1420;border:3px solid #c8a040;border-radius:18px;padding:18px;color:#fff;text-align:center';P.appendChild(box);
+const draw=()=>{const s=steps[i];box.innerHTML='<div style="font-size:13px;opacity:.7;margin-bottom:4px">¿CÓMO SE JUEGA? · '+(i+1)+' de '+steps.length+'</div><div style="font-size:54px;line-height:1.1">'+s[0]+'</div><div style="font:900 22px system-ui;color:#ffd060;margin:6px 0">'+s[1]+'</div><div style="font-size:17px;line-height:1.35">'+s[2]+'</div><div style="display:flex;gap:10px;justify-content:center;margin-top:16px">'+(i>0?'<button id="s8tB" style="font-size:17px;padding:10px 16px;border-radius:12px;border:0;background:#555;color:#fff;font-weight:800">◀ Atrás</button>':'')+'<button id="s8tN" style="font-size:18px;padding:10px 22px;border-radius:12px;border:0;background:#3aa860;color:#fff;font-weight:800">'+(i<steps.length-1?'Siguiente ▶':'¡A jugar!')+'</button></div><div id="s8tX" style="margin-top:10px;font-size:13px;opacity:.6;text-decoration:underline">Saltar</div>';
+const n=document.getElementById('s8tN'),b=document.getElementById('s8tB'),x=document.getElementById('s8tX');};
+draw();document.body.appendChild(P);
+const nav=e=>{if(!document.getElementById('s8tP')){['pointerdown','touchstart','mousedown'].forEach(ev=>window.removeEventListener(ev,nav,true));return}try{e.preventDefault();e.stopPropagation()}catch(x){}const t=Date.now();if(t-s8tLast<400)return;s8tLast=t;const tg=e.target&&e.target.closest?e.target:null;
+if(tg&&tg.closest('#s8tX')){P.remove();return}if(tg&&tg.closest('#s8tB')){if(i>0){i--;draw()}return}if(i<steps.length-1){i++;draw()}else P.remove()};
+['pointerdown','touchstart','mousedown'].forEach(ev=>window.addEventListener(ev,nav,{capture:true,passive:false}))}
+// botón «📖 Tutorial» en el menú y «❓» dentro de La tienda (ya no sale solo)
+setTimeout(function s8tBtn(){if(!document.getElementById){return}const r=document.getElementById('nmRun');if(!r){setTimeout(s8tBtn,600);return}if(document.getElementById('nmTut'))return;const b=document.createElement('button');b.className='nb cA';b.id='nmTut';b.innerHTML='📖 Tutorial<small>'+(typeof trNm!=='undefined'?'cómo se juega La tienda':'aprende a jugar en el cuarto')+'</small>';b.onclick=()=>tutStart();const m=document.getElementById('nmMp');(m||r).insertAdjacentElement('afterend',b)},900);
+var s8tQ=null;function s8tUpd(){try{if(!s8tQ){const c=$('crh');if(!c)return;const b=document.createElement('div');b.id='s8tQ';b.textContent='❓';b.style.cssText='position:absolute;right:16px;bottom:240px;width:44px;height:44px;border-radius:22px;background:rgba(40,40,60,.8);color:#fff;font:bold 22px system-ui;display:none;align-items:center;justify-content:center;pointer-events:auto;z-index:5';b.onclick=b.ontouchstart=e=>{try{e.preventDefault();e.stopPropagation()}catch(x){}s8tShow(true)};c.appendChild(b);s8tQ=b}s8tQ.style.display=s8b&&s8bGo&&!over?'flex':'none'}catch(e){}}
+setInterval(s8tUpd,500);

@@ -1,0 +1,13 @@
+/* ---------- 🎬 animaciones en el observatorio ---------- */
+var obsAnimSel='walk',obsSpd=1;
+var OA_LBL={idle:'🧍 Quieto',walk:'🚶 Caminar',run:'🏃 Correr',kill:'💀 Atrapar',punch:'👊 Golpear',block:'🛡 Bloquear',fall:'😵 Caerse',pry:'🚪 Forzar puerta',crouch:'🧎 Agacharse'};
+function obsAnimList(){const e=obsCur;if(!e)return[];const o=e.o;if(o&&o.cv&&!(o.wv&&!o.wv.off))return o.cv.list.slice();if(o&&o.wv&&!o.wv.off){const L=[];['Idle','Walk','Run','Kill','Pry'].forEach(n=>{if(o.wv.A[n])L.push(n.toLowerCase())});return L}
+if(o&&o.arms&&o.type!=='mon'&&e.pose)return['idle','walk','run','punch','block','fall'];if(e.pose)return['idle','walk','run','fall'];return['idle','walk']}
+function obsAnimUI(){if($('obsAn'))return;const bar=$('obsBar');if(!bar)return;const b=document.createElement('button');b.id='obsAn';b.textContent='🎬 Animaciones';bar.appendChild(b);
+const p=document.createElement('div');p.id='obsAP';p.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:64px;background:rgba(10,14,30,.95);border:2px solid #3a6aff;border-radius:14px;padding:8px;display:none;flex-wrap:wrap;gap:6px;justify-content:center;width:min(92%,420px);z-index:3';$('obsG').appendChild(p);
+b.onclick=ev=>{ev.stopPropagation();if(p.style.display==='flex'){p.style.display='none';return}obsAnimDraw();p.style.display='flex'}}
+function obsAnimDraw(){const p=$('obsAP');if(!p)return;const L=obsAnimList();p.innerHTML='<div style="width:100%;text-align:center;font-weight:800;font-size:13px;opacity:.8;margin-bottom:2px">🎬 '+(obsCur?obsCur.name:'')+' · '+L.length+' animaciones</div>'+L.map(k=>'<button data-a="'+k+'" style="border:0;border-radius:10px;padding:9px 12px;font-weight:700;font-size:14px;color:#fff;background:'+(k===obsAnimSel?'#3a6aff':'#232c4a')+'">'+OA_LBL[k]+'</button>').join('');
+p.querySelectorAll('button').forEach(x=>x.onclick=ev=>{ev.stopPropagation();obsAnimSet(x.getAttribute('data-a'));obsAnimDraw()})}
+function obsAnimSet(k){obsAnimSel=k;obsWalk=k==='walk'||k==='run';obsSpd=k==='run'?2.4:1;const w=$('obsW');if(w){w.className=obsWalk?'on':'';w.textContent=obsWalk?'🚶 Caminando':'🧍 Quieto'}const o=obsCur&&obsCur.o;if(o&&o.cv){o.cvForce=(k==='walk'||k==='run')?null:k;obsWalk=k==='walk'||k==='run'}if(o){o.wvForce=o.wv?{idle:'Idle',walk:'Walk',run:'Run',kill:'Kill',pry:'Pry'}[k]:null;if(o.wv)o.wv.kill=false}}
+function obsAnimReset(){const L=obsAnimList();obsAnimSel=obsWalk?'walk':'idle';obsSpd=1;if(!L.includes(obsAnimSel))obsAnimSel=L[0]||'idle';const o=obsCur&&obsCur.o;if(o){o.wvForce=null;o.cvForce=null}if($('obsAP')&&$('obsAP').style.display==='flex')obsAnimDraw()}
+function obsAnimApply(o){if(!o)return;o.mkDemo=obsAnimSel==='punch'?'punch':obsAnimSel==='block'?'block':null;if(obsAnimSel==='fall'){o.fallT=1}}

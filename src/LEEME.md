@@ -1,0 +1,25 @@
+# Código fuente de GILLA 3D (para seguir en otro chat)
+
+**Para Claude en un chat nuevo:** este es el código con el que se construye el juego.
+
+1. Clona el repo `boysom347-pixel/gilla-3d` en `/home/claude/gilla-3d`.
+2. `bash /home/claude/gilla-3d/src/setup.sh` copia todo a `/home/claude` (los patches usan rutas absolutas).
+3. Edita los archivos de `/home/claude/t7/*.js` (cada capítulo/sistema es un archivo).
+4. `bash /home/claude/gilla-3d/src/build.sh` construye las versiones.
+5. Copia los cambios de vuelta a `gilla-3d/src/` y haz push. Para subir a GitHub: `git stash; git fetch origin; git rebase origin/main; git stash pop; git add -A; git commit; git push`.
+
+## Qué es cada cosa
+- `backup-antes-weaver.html`: el juego base. Los `patch113…128.py` le meten los archivos de `t7/`.
+- `patch121.py` + `patch123.py`: versión de Braulio (troll + mod menú del creador).
+- `patch124.py`: escribe `index.html` (Braulio, GitHub). `patch126.py`: escribe `juego/index.html` (juego completo, GitHub).
+- `t7/s8c.js`: Temporada 8 cap. 3 "El cumpleaños de Kiko" (chapPick 65). `t7/vr.js` + `t7/vrbody.js`: modo VR (Meta Quest).
+- `t7/fb.js`: multijugador con Firebase (proyecto gilla-3d-cd766). `t7/mp.js`, `t7/mp2.js`: sincronización.
+- `test.js`: simulador en Node (`PRE="..." CAP65=1 SIMT=60 node test.js`).
+
+## Artifacts en Claude (públicos)
+- Principal: a0f12c82-54c1-44ed-9cc4-fdc67ad3c051 · Braulio: a618f220-9182-4f28-a016-be6c6e2c9463
+- El juego en Claude ya está casi en el límite de 32 MiB: los capítulos nuevos van solo en GitHub.
+
+## Ideas pendientes (del usuario)
+- T8 cap. 4: Coco era el jefe que le daba órdenes a Kiko y le puso la sangre negra; pasa en el laboratorio del Dr. Mandril.
+- Diario de Kiko: quizá agregar "Día 40: Ya no me importa…" (preguntado, sin respuesta).
