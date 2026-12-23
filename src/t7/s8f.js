@@ -1,5 +1,7 @@
 /* ---------- TEMPORADA 8 · capítulo 7: LA FOGATA (Kiko se confiesa) ---------- */
-var TX15=42000,s8f=false,s8fGo=false,s8fG=null,s8fHid=[],s8fPh=0,s8fKiko=null,s8fNico=null,s8fLucho=null,s8fSticks=[],s8fGot=0,s8fFire=null,s8fBlobs=[],s8fAns='',s8fUI=null,s8fPov0=true,s8fL={},s8fFlies=[],s8fRust=0,s8fTries=0,s8fKikoHit=0,s8fSaveK=false;
+var TX15=42000,s8f=false,s8fGo=false,s8fG=null,s8fHid=[],s8fPh=0,s8fKiko=null,s8fNico=null,s8fLucho=null,s8fSticks=[],s8fGot=0,s8fFire=null,s8fBlobs=[],s8fAns='',s8fUI=null,s8fPov0=true,s8fL={},s8fFlies=[],s8fRust=0,s8fTries=0,s8fKikoHit=0,s8fSaveK=false,s8fGrabE=0;
+function KK0(){return!!s8fKiko}
+function s8fHud(){const K=s8fKiko;if(s8fPh===7&&s8fSaveK&&K&&!K.safe)return'  ⏳ Kiko '+Math.max(0,Math.ceil(s8fGrabE-T))+'s'+(K.grabbedBy?' 🖤':'');return''}
 const S8F_R=15;
 function s8fOK(x,z){const lx=x-TX15;if(typeof modFly!=='undefined'&&modFly)return Math.hypot(lx,z)<40;const d=Math.hypot(lx,z);if(d>S8F_R-.4)return false;if(d<1.3)return false;if(Math.hypot(lx+5.5,z-4.5)<1.9)return false;return true}
 /* ---------- 🖤 GOTA NEGRA (lo que salió del charco) ---------- */
@@ -85,10 +87,10 @@ const K=s8fKiko;if(K&&K.g.visible){if(K.mode==='follow'&&!cineCam){const d=Math.
 // ruidos en el bosque
 if(s8fGo&&s8fPh>=1&&s8fPh<=2&&T>s8fRust){s8fRust=T+9+Math.random()*8;try{noise(.4,.12,700)}catch(e){}if(Math.random()<.5)toast('👀 Algo se movió entre los árboles…',1.5)}
 // gotas negras
-if(s8fPh===7&&!cineCam&&!over){s8fBlobs.forEach(B=>{if(B.dead)return;const tg=(s8fSaveK&&s8fKiko&&!s8fKiko.safe)?s8fKiko:me;const dx=tg.x-B.x,dz=tg.z-B.z,d=Math.hypot(dx,dz);B.yaw=Math.atan2(-dz,dx);let mv=false;
+if(s8fPh===7&&!cineCam&&!over){s8fBlobs.forEach(B=>{if(B.dead)return;const KK=s8fKiko;if(KK&&KK.grabbedBy===B&&!KK.safe){KK.x=B.x+Math.cos(B.yaw)*.9;KK.z=B.z-Math.sin(B.yaw)*.9;KK.walking=false;if(Math.random()<dt*3)blood(KK.x,1.2,KK.z,2,'#070707',.05,.5);s8fBlobPose(B,dt,false);return}const tg=(s8fSaveK&&KK&&!KK.safe)?KK:me;if(tg===KK&&KK.grabbedBy){const dx2=KK.x-B.x,dz2=KK.z-B.z,d2=Math.hypot(dx2,dz2);B.yaw=Math.atan2(-dz2,dx2);if(d2>2){B.x+=dx2/d2*2.4*dt;B.z+=dz2/d2*2.4*dt}s8fBlobPose(B,dt,d2>2);return}const dx=tg.x-B.x,dz=tg.z-B.z,d=Math.hypot(dx,dz);B.yaw=Math.atan2(-dz,dx);let mv=false;
  if(T>B.stun&&d>1){const sp=2.9*dt;B.x+=dx/d*sp;B.z+=dz/d*sp;mv=true}
- if(d<1.3&&T>B.stun&&T>B.atkCd){B.atkCd=T+1.6;if(tg===me){if(typeof dodgeT!=='undefined'&&T<dodgeT){}else if(blk8()){B.stun=T+1.2}else if(inv<=0)ch5Hurt('La sangre negra te atrapó.')}else{s8cSay('🐒💗 Kiko: «¡AYUDA! ¡Me tiene agarrado!»',1.5)}}
- s8fBlobPose(B,dt,mv)});if(s8fBlobs.every(b=>b.dead))s8fPh=8}
+ if(d<1.3&&T>B.stun&&T>B.atkCd){B.atkCd=T+1.6;if(tg===me){if(typeof dodgeT!=='undefined'&&T<dodgeT){}else if(blk8()){B.stun=T+1.2}else if(inv<=0)ch5Hurt('La sangre negra te atrapó.')}else if(!tg.grabbedBy){tg.grabbedBy=B;s8cSay('🐒💗 Kiko: «¡AAAH! ¡ME AGARRÓ! ¡AYÚDAME!»',2.4);try{bodyBlood(tg,4,'#050505')}catch(e){}}}
+ s8fBlobPose(B,dt,mv)});if(s8fBlobs.every(b=>b.dead))s8fPh=8;if(s8fSaveK&&KK0()&&!s8fKiko.safe&&T>s8fGrabE)s8fPh=75}
 else s8fBlobs.forEach(B=>{if(!B.dead)s8fBlobPose(B,dt,false)});
 // VR: contestar con los botones (A = sí, B = no, X = secreto)
 if(s8fPh===4&&typeof vrOn!=='undefined'&&vrOn){try{const P=vrPads(),R=P.right,L=P.left,bt=(g,i)=>!!(g&&g.buttons&&g.buttons[i]&&g.buttons[i].pressed);if(bt(R,4))s8fAnswer('yes','Sí');else if(bt(R,5))s8fAnswer('no','No');else if(bt(L,4)&&s8fSecret())s8fAnswer('hate','Te odio')}catch(e){}}}
@@ -99,7 +101,7 @@ function s8fMus(s,t,d,I){if(typeof s7cSrc!=='undefined'&&s7cSrc)return;return s6
 /* ---------- el capítulo ---------- */
 async function gameS8f(){clearAll();setRoom(3);lvl=3;flick=false;me=mkChar('#52b43a',TX15+3,-3,'mk');me.mode='none';pyaw=2.3;ppitch=0;setLives();ch1On=false;ch2On=false;ch2b=false;ch2c=false;baseOn=false;mineOn=false;ch3On=true;islandOn=false;finalOn=false;
 [monAxe,monGlitch,monSpider,monSnake,monShadow,monRayo,monClassic].forEach(m=>{m.active=false;m.g.visible=false});tox.active=false;tox.g.visible=false;allies=[];trail=[];ch5Foes=[];lucho=null;if(doc){doc.hid=true;doc.g.visible=false}
-chapPick=68;try{localStorage.setItem('mm_cap',68)}catch(e){}capBtn();s8f=true;s8fGo=false;s8fPh=0;s8fGot=0;s8fAns='';s8fTries=0;s8fSaveK=false;crouch=false;ch5On=true;ch5Done=false;hasPistol=false;ammo=0;ch5Knock=-2;s8fPov0=pov;pov=true;try{setFov()}catch(e){}
+chapPick=68;try{localStorage.setItem('mm_cap',68)}catch(e){}capBtn();s8f=true;s8fGo=false;s8fPh=0;s8fGot=0;s8fAns='';s8fTries=0;s8fSaveK=false;s8fGrabE=0;crouch=false;ch5On=true;ch5Done=false;hasPistol=false;ammo=0;ch5Knock=-2;s8fPov0=pov;pov=true;try{setFov()}catch(e){}
 CAP.textContent='Llegando al campamento…';await sleep(.05);
 if(!s8fG){const B=s8fBuild();s8fG=B.G;s8fFire=B;s8fFlies=B.flies;const S=s8fL;S.LF=new THREE.PointLight('#ff9a40',1.6,22,1.6);S.LF.position.set(0,1.3,0);s8fG.add(S.LF);S.LM=new THREE.PointLight('#8aa0d0',.5,80,1);S.LM.position.set(-20,30,-20);s8fG.add(S.LM);S.LP=new THREE.PointLight('#fff2d8',.5,8,1.8);sc.add(S.LP)}
 s8fG.visible=true;s8fFire.fire.visible=false;
@@ -141,10 +143,25 @@ const spots=ans==='hate'?[[1,-14.2],[-3,-13],[5,-12.5],[-6,-9]]:[[9,9],[-10,6],[
 spots.forEach(p=>{const B=mkBlob(1);sc.add(B.g);B.x=TX15+p[0];B.z=p[1];B.stun=T+2;s8fBlobs.push(B);for(let i=0;i<10;i++)s8cSpark(B.x,.6,B.z,'#101010')});
 const B0=s8fBlobs[0];cineCam=dt=>{handsG.visible=false;V1.set(me.x,2,me.z);cam.position.lerp(V1,Math.min(1,dt*2));cam.lookAt(B0.x,.9,B0.z)};shake=.8;tone(70,40,1.2,'sawtooth',.07);
 CAP.className='furia';CAP.textContent='🖤 ¡GOTAS DE SANGRE NEGRA!';await sleep(2);CAP.className='';if(over)return;
-if(ans==='hate'){s8cSay('🐒💗 Kiko (a lo lejos): «¡AYUDAAA!» · 🏃 ¡Ve a salvarlo aunque esté enojado contigo!',3.6);K.mode='stay';obj('🏃 ¡Salva a Kiko de las gotas negras! (Están en el bosque del sur)')}
+if(ans==='hate'){s8cSay('🐒💗 Kiko (a lo lejos): «¡AYUDAAA!» · 🏃 ¡Tienes 30 segundos para salvarlo!',3.6);K.mode='stay';s8fGrabE=T+30;obj('🏃 ¡Salva a Kiko de las gotas negras! (en el bosque del sur) · ⏳ 30 s')}
 else{K.mode='fight';const t={yes:'🐒💗 Kiko: «¡Juntos les ganamos! ¡Vamos!»',friend:'🐒💗 Kiko: «¡A darle, mejor amigo!»',no:'🐒💗 Kiko: «¡No creas que lo hago por ti, eh!»'}[ans];s8cSay(t,3);obj('🖤 ¡Las gotas negras atacan! Quedan '+s8fBlobs.length)}
 cineCam=null;s8fPh=7;s8fGo=true;try{s7cPlay('rob')}catch(e){}
-if(ans==='hate'){await until(()=>over||Math.hypot(me.x-K.x,me.z-K.z)<4);if(over)return;K.safe=true;K.mode='fight';s8cSay('🐒💗 Kiko: «¿…Viniste por mí? …Igual sigo enojado. ¡Pero pégales!»',3.4);obj('🖤 ¡Revienta las gotas negras! Quedan '+s8fBlobs.filter(b=>!b.dead).length)}
+if(ans==='hate'){await until(()=>over||Math.hypot(me.x-K.x,me.z-K.z)<4||s8fPh===75);if(over)return;
+ if(s8fPh===75){/* no llegaste: la gota se lleva a Kiko… y él la mata solo */s8fGo=false;try{s7cStop()}catch(e){}const H=K.grabbedBy||s8fBlobs.find(b=>!b.dead);s8fBlobs.forEach(b=>{if(b!==H){b.dead=true;b.g.visible=false}});
+  cineCam=dt=>{handsG.visible=false;V1.set(TX15+3,3,-6);cam.position.lerp(V1,Math.min(1,dt*1.5));cam.lookAt(H?H.x:K.x,.8,H?H.z:K.z)};
+  const t0=T;await until(()=>{const a=Math.min(1,(T-t0)/2.6);if(H){H.x=TX15+1+a*0;H.z=-12-a*10;H.yaw=Math.PI/2;s8fBlobPose(H,1/60,true);K.x=H.x;K.z=H.z+.9}return a>=1||over});if(over)return;
+  CAP.className='furia';CAP.textContent='⏳ Se acabó el tiempo… la gota se llevó a Kiko al bosque.';await sleep(2.6);CAP.className='';if(over)return;await fadeTo(1,.8);if(over)return;
+  if(H){H.x=TX15+1;H.z=-27;H.yaw=0;H.g.visible=true}K.x=TX15+2.2;K.z=-27;K.grabbedBy=null;K.yaw=K.tyaw=Math.PI;try{pose(K,.016)}catch(e){}
+  cineCam=dt=>{handsG.visible=false;V1.set(TX15+1.6,1.6,-23.5);cam.position.lerp(V1,Math.min(1,dt*3));cam.lookAt(TX15+1.6,1,-27)};await fadeTo(0,.8);skipOn();
+  await s8cLines(['En lo más oscuro del bosque, la gota soltó a Kiko para comérselo…','🐒💗 Kiko: «…No. Ya me cansé. Ya me cansé de TODO.»'],3);if(over)return;
+  crash();shake=1.4;flash=.5;if(H){blood(H.x,.8,H.z,70,'#070707',.12,2.6);blackStain(H.x,H.z,1.6);H.g.visible=false;H.dead=true}try{bodyBlood(K,8,'#050505')}catch(e){}CAP.className='furia';CAP.textContent='¡¡SPLASH!!';await sleep(1.4);CAP.className='';if(over)return;
+  await s8cLines(['Kiko reventó a la gota negra él solo, con sus propias manos.','🐒💗 Kiko: «Nadie me controla. Ni la sangre negra… ni nadie.»','🐒💗 Kiko: «¿Ni siquiera viniste por mí? …Está bien. Ya no necesito a nadie.»','🐒💗 Kiko: «Y la próxima vez que me veas… no voy a ser tu amigo.»','Kiko se fue caminando hacia la oscuridad, lleno de sangre negra… y no volteó.'],3.3);skipOff();if(over)return;
+  await fadeTo(1,.8);if(over)return;s8fBlobs.forEach(b=>{b.dead=true;b.g.visible=false});K.g.visible=false;s8fNico.g.visible=true;s8fLucho.g.visible=true;me.x=TX15+2;me.z=-1;s8fNico.x=me.x+2;s8fNico.z=me.z+1.5;s8fLucho.x=me.x+2.5;s8fLucho.z=me.z-.5;[s8fNico,s8fLucho].forEach(c=>{c.yaw=c.tyaw=Math.atan2(-(me.z-c.z),me.x-c.x)});
+  cineCam=dt=>{handsG.visible=false;V1.set(me.x-1.5,2.1,me.z-2.2);cam.position.lerp(V1,Math.min(1,dt*1.5));cam.lookAt(me.x+1,1.2,me.z+.6)};await fadeTo(0,.8);skipOn();
+  await s8cLines(['🐒 Lucho: «Ya regresamos… ¿y Kiko?»','…','🐒 Nico: «…Se fue, ¿verdad? Siempre supe que no era de fiar.» · 🐒 Lucho: «Nico… cállate.»','🐒 Nico: «Encontramos un rastro de sangre negra que va hacia el norte. Algo GIGANTE.»'],3.3);skipOff();if(over)return;
+  try{unlock('s8_7e')}catch(e){}await fadeTo(1,1);cineCam=null;s8fClean();await fadeTo(0,.3);
+  showMenu('🐒 TEMPORADA 8 · CAPÍTULO 7','LA FOGATA\nTe quedaste solo con Kiko y te dijo que le gustabas… y tú le dijiste que lo odiabas.\nSe fue corriendo al bosque, una gota negra lo atrapó… y no llegaste a tiempo.\n💔 Final secreto: Lo dejaste ir. Kiko reventó a la gota él solo, sin que nadie lo controlara… y se volvió MALO.\n«La próxima vez que me veas, no voy a ser tu amigo.»\nContinuará: Temporada 8 · Capítulo 8.','Jugar otra vez',null);return}
+ if(K.grabbedBy){const H=K.grabbedBy;K.grabbedBy=null;s8fKillBlob(H);s8cSay('💥 ¡Le pegaste a la gota y soltó a Kiko!',1.6)}K.safe=true;K.mode='fight';s8cSay('🐒💗 Kiko: «¿…Viniste por mí? …Igual sigo enojado. ¡Pero pégales!»',3.4);obj('🖤 ¡Revienta las gotas negras! Quedan '+s8fBlobs.filter(b=>!b.dead).length)}
 await until(()=>over||s8fPh===8);if(over)return;try{s7cStop()}catch(e){}
 /* final */
 s8fGo=false;K.mode='stay';s8fNico.g.visible=true;s8fLucho.g.visible=true;s8fNico.x=me.x+2;s8fNico.z=me.z+1.5;s8fLucho.x=me.x+2.5;s8fLucho.z=me.z-.5;[s8fNico,s8fLucho].forEach(c=>{c.yaw=c.tyaw=Math.atan2(-(me.z-c.z),me.x-c.x)});K.x=me.x-1.3;K.z=me.z+1.6;K.yaw=K.tyaw=Math.atan2(-(me.z-K.z),me.x-K.x);
