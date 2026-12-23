@@ -101,7 +101,7 @@ function s8fMus(s,t,d,I){if(typeof s7cSrc!=='undefined'&&s7cSrc)return;return s6
 /* ---------- el capítulo ---------- */
 async function gameS8f(){clearAll();setRoom(3);lvl=3;flick=false;me=mkChar('#52b43a',TX15+3,-3,'mk');me.mode='none';pyaw=2.3;ppitch=0;setLives();ch1On=false;ch2On=false;ch2b=false;ch2c=false;baseOn=false;mineOn=false;ch3On=true;islandOn=false;finalOn=false;
 [monAxe,monGlitch,monSpider,monSnake,monShadow,monRayo,monClassic].forEach(m=>{m.active=false;m.g.visible=false});tox.active=false;tox.g.visible=false;allies=[];trail=[];ch5Foes=[];lucho=null;if(doc){doc.hid=true;doc.g.visible=false}
-chapPick=68;try{localStorage.setItem('mm_cap',68)}catch(e){}capBtn();s8f=true;s8fGo=false;s8fPh=0;s8fGot=0;s8fAns='';s8fTries=0;s8fSaveK=false;s8fGrabE=0;crouch=false;ch5On=true;ch5Done=false;hasPistol=false;ammo=0;ch5Knock=-2;s8fPov0=pov;pov=true;try{setFov()}catch(e){}
+chapPick=69;try{localStorage.setItem('mm_cap',69)}catch(e){}capBtn();s8f=true;s8fGo=false;s8fPh=0;s8fGot=0;s8fAns='';s8fTries=0;s8fSaveK=false;s8fGrabE=0;crouch=false;ch5On=true;ch5Done=false;hasPistol=false;ammo=0;ch5Knock=-2;s8fPov0=pov;pov=true;try{setFov()}catch(e){}
 CAP.textContent='Llegando al campamento…';await sleep(.05);
 if(!s8fG){const B=s8fBuild();s8fG=B.G;s8fFire=B;s8fFlies=B.flies;const S=s8fL;S.LF=new THREE.PointLight('#ff9a40',1.6,22,1.6);S.LF.position.set(0,1.3,0);s8fG.add(S.LF);S.LM=new THREE.PointLight('#8aa0d0',.5,80,1);S.LM.position.set(-20,30,-20);s8fG.add(S.LM);S.LP=new THREE.PointLight('#fff2d8',.5,8,1.8);sc.add(S.LP)}
 s8fG.visible=true;s8fFire.fire.visible=false;

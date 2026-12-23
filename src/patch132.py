@@ -1,4 +1,4 @@
-# Temporada 8 · capítulo 7: LA FOGATA (chapPick 68) — solo GitHub
+# Temporada 8 · capítulo 7: LA FOGATA (chapPick 69) — solo GitHub
 import re
 p='/mnt/user-data/outputs/monstruo-monos-juego.html';h=open(p).read()
 def rep(a,b,n=1):
@@ -20,11 +20,11 @@ rep("if(ch3On&&s8e){if(cineCam||!s8eGo)return;","if(ch3On&&s8f){if(cineCam||!s8f
 rep("if(ch3On&&s8e&&!over&&me){","if(ch3On&&s8f&&!over&&me){const lv='❤'.repeat(Math.max(0,3-ch5Knock-(me.lost?1:0)));const lb=s8fGo?s8fActLabel():'';$('cd').textContent=!s8fGo?'':lv+(s8fPh===1?'  🪵'+s8fGot+'/5':'')+s8fHud();$('act').className=lb?'on':'';$('act').textContent=lb||'👊';$('crh').style.display='none';return}if(ch3On&&s8e&&!over&&me){")
 rep("if(s8e)hit+=s8ePunch()}catch(e){}","if(s8e)hit+=s8ePunch();if(s8f)hit+=s8fPunch()}catch(e){}")
 rep("{id:'all_game',","{id:'s8_7a',name:'💗 Corazón valiente',desc:'Le dijiste que sí a Kiko.',hint:'Capítulo 7 de la Temporada 8: contesta que sí.'},{id:'s8_7b',name:'🤝 Amigos para siempre',desc:'Kiko se quedó como tu mejor amigo.',hint:'Capítulo 7 de la Temporada 8: dile que son amigos.'},{id:'s8_7c',name:'😠 Kiko se enojó',desc:'Le dijiste que no a Kiko.',hint:'Capítulo 7 de la Temporada 8: contesta que no.'},{id:'s8_7e',name:'💔 Lo dejaste ir',desc:'No salvaste a Kiko… y se volvió malo.',hint:'Capítulo 7 de la Temporada 8: no llegues a tiempo.'},{id:'s8_7d',name:'😈 Corazón de piedra',desc:'Le dijiste a Kiko que lo odiabas… y aun así lo salvaste.',hint:'Capítulo 7 de la Temporada 8: una respuesta secreta.'},{id:'all_game',")
-rep("chapPick===67?gameS8e():","chapPick===68?gameS8f():chapPick===67?gameS8e():")
-rep("chapPick===67?'🐒 TEMPORADA 8 · Cap 5: Los verdaderos':","chapPick===68?'🐒 TEMPORADA 8 · Cap 7: La fogata':chapPick===67?'🐒 TEMPORADA 8 · Cap 5: Los verdaderos':")
-rep("%67+1","%68+1")
+rep("chapPick===67?gameS8e():","chapPick===69?gameS8f():chapPick===67?gameS8e():")
+rep("chapPick===67?'🐒 TEMPORADA 8 · Cap 5: Los verdaderos':","chapPick===69?'🐒 TEMPORADA 8 · Cap 7: La fogata':chapPick===67?'🐒 TEMPORADA 8 · Cap 5: Los verdaderos':")
+rep("%67+1","%69+1")
 rep("'🐒 EL ÚLTIMO MONO · Capítulo 5: Los verdaderos']","'🐒 EL ÚLTIMO MONO · Capítulo 5: Los verdaderos','🐒 EL ÚLTIMO MONO · Capítulo 7: La fogata']")
-rep("63,64,65,66,67].includes","63,64,65,66,67,68].includes")
-rep("[63,64,65,66,67]]","[63,64,65,66,67,68]]")
+rep("63,64,65,66,67].includes","63,64,65,66,67,69].includes")
+rep("[63,64,65,66,67]]","[63,64,65,66,67,69]]")
 open(p,'w').write(h)
 open('/home/claude/game2.js','w').write(re.findall(r'<script>(.*?)</script>',h,re.S)[0])
