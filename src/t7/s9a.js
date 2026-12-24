@@ -71,7 +71,7 @@ function s9aUpd(dt){if(!s9a||!me||!s9aG)return;const n=s9aNight;
 const c=new THREE.Color('#9ac8f0').lerp(new THREE.Color('#0a0e1c'),n);sc.fog.color.copy(c);sc.background.copy(c);sc.fog.near=20;sc.fog.far=s9aIn?40:90;amb.intensity=s9aIn?.75:(1-n*.75);try{moon.visible=false}catch(e){}
 const S=s9aL;if(S.SUN)S.SUN.intensity=1.1*(1-n);if(S.LN)S.LN.intensity=n*1.2;S.LI&&(S.LI.visible=s9aIn);if(s9aBuildO){s9aBuildO.st.forEach(s=>s.visible=n>.5);s9aBuildO.lamps.forEach(l=>l.material.color.set(n>.4?'#ffd080':'#d8d0c0'));try{s9aBuildO.win.material.color.set(n>.5?'#101830':'#9ac0e8')}catch(e){}}
 // tu cuerpo con piernas
-if(s9aMe){try{if(!s9aOldM.length)me.g.traverse(o=>{if(o!==me.g&&(o.isMesh||o.isGroup)&&o.visible)s9aOldM.push(o)});s9aOldM.forEach(o=>o.visible=false)}catch(e){}s9aMe.x=me.x;s9aMe.z=me.z;s9aMe.yaw=pyaw;s9aMe.B.g.position.set(me.x,0,me.z);s9aMe.B.g.rotation.y=pyaw;vrBodyPose(s9aMe.B,{hands:null,headH:1.62,wx:me.x,wz:me.z,dt,showHead:!pov})}
+if(s9aMe){s9aMe.B.g.visible=!(typeof vrOn!=='undefined'&&vrOn&&vrMode==='legs');try{if(!s9aOldM.length)me.g.traverse(o=>{if(o!==me.g&&(o.isMesh||o.isGroup)&&o.visible)s9aOldM.push(o)});s9aOldM.forEach(o=>o.visible=false)}catch(e){}s9aMe.x=me.x;s9aMe.z=me.z;s9aMe.yaw=pyaw;s9aMe.B.g.position.set(me.x,0,me.z);s9aMe.B.g.rotation.y=pyaw;vrBodyPose(s9aMe.B,{hands:null,headH:1.62,wx:me.x,wz:me.z,dt,showHead:!pov})}
 // gente de la ciudad
 s9aNpc.forEach(o=>{if(!s9aGo||n>.6){o.B.g.visible=n<.6;s9aPose(o,dt);return}if(T>o.wait){if(s9aWalkTo(o,o.tx,o.tz,dt)){o.wait=T+1+Math.random()*4;const a=Math.random()*6.283,r=6+Math.random()*18;o.tx=TX18+Math.cos(a)*r;o.tz=Math.sin(a)*r}}s9aPose(o,dt)});
 // bullies: te siguen y se burlan

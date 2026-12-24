@@ -52,7 +52,7 @@ else{input.jx=input.jy=0;vrGorilla(dt)}}
 const VR_GT_DROP=.55;var vrRunHeld=false,vrEyeMax=1.45,vrK=1;
 const VR_SIZES=[['n','Mono y medio'],['g','Grande'],['x','Gigante']],VR_SZH={n:2.8,g:3.6,x:4.6};
 function vrSize(){try{const v=localStorage.getItem('mm_vrsize');if(VR_SZH[v])return v}catch(e){}return'g'}
-function vrLegK(){return Math.max(1.3,Math.min(3.4,VR_SZH[vrSize()]/Math.max(1.1,vrEyeMax)))}
+function vrLegK(){if(typeof s9a!=='undefined'&&s9a)return Math.max(.85,Math.min(1.6,1.62/Math.max(1,vrEyeMax)));return Math.max(1.3,Math.min(3.4,VR_SZH[vrSize()]/Math.max(1.1,vrEyeMax)))}
 try{const __sm=s8aSpdMul;s8aSpdMul=function(){return __sm()*(typeof vrOn!=='undefined'&&vrOn&&vrRunHeld&&vrMode==='legs'?1.65:1)}}catch(e){}
 function vrGtTouch(wx,wy,wz,floor,Q){if(wy<floor+.05)return'f';try{if(Q&&inW(Q.x,Q.z)&&!inW(wx,wz))return'w'}catch(e){}return''}
 function vrGorilla(dt){const Q=PL();if(!Q||over||cineCam)return;vrRig.updateMatrixWorld(true);const floor=(Q.fy||0);let mx=0,mz=0,my=0,n=0;const c=Math.cos(vrYaw),s=Math.sin(vrYaw);
