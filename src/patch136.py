@@ -1,0 +1,30 @@
+# Temporada 8 · capítulo 10: AMANECER (chapPick 72) — solo GitHub; va después de patch135
+import re
+p='/mnt/user-data/outputs/monstruo-monos-juego.html';h=open(p).read()
+def rep(a,b,n=1):
+    global h
+    assert h.count(a)==n,(h.count(a),a[:80]);h=h.replace(a,b)
+S=open('/home/claude/t7/s8k.js').read()
+A="/* ---------- TEMPORADA 3 · capítulo 5: PROYECTO TITÁN ---------- */"
+rep(A,S+"\n"+A)
+rep("||(s8j&&s8jOK(x,z))","||(s8j&&s8jOK(x,z))||(s8k&&s8kOK(x,z))")
+rep("s8jUpd(dt);","s8jUpd(dt);s8kUpd(dt);try{s8cFxUpd(dt)}catch(e){}")
+rep("if(s8h)s8hClean();if(s8j)s8jClean();","if(s8h)s8hClean();if(s8j)s8jClean();if(s8k)s8kClean();")
+n=h.count("&&!s8h&&!s8j){");assert n;rep("&&!s8h&&!s8j){","&&!s8h&&!s8j&&!s8k){",n)
+rep("||s8h||s8j)return;const S=monShadow;","||s8h||s8j||s8k)return;const S=monShadow;")
+rep("if(s8j||s8h||s8g||s8f||s8e||s8d||s8c)return 1;","if(s8k||s8j||s8h||s8g||s8f||s8e||s8d||s8c)return 1;")
+rep("s8j?s8jBpm():","s8k?s8kBpm():s8j?s8jBpm():")
+rep("s8j?s8jMus:","s8k?s8kMus:s8j?s8jMus:")
+rep("function newLv(){return s8j||","function newLv(){return s8k||s8j||")
+rep("if(ch3On&&s8j){if(cineCam||!s8jGo)return;","if(ch3On&&s8k){if(cineCam||!s8kGo)return;s8kAct();return}if(ch3On&&s8j){if(cineCam||!s8jGo)return;")
+rep("if(ch3On&&s8j&&!over&&me){","if(ch3On&&s8k&&!over&&me){const lv='❤'.repeat(Math.max(0,3-ch5Knock-(me.lost?1:0)));const lb=s8kGo?s8kActLabel():'';$('cd').textContent=!s8kGo?'':lv+s8kHud();$('act').className=lb&&!lb.includes('Recargando')?'on':'';$('act').textContent=lb||'👊';$('crh').style.display='none';return}if(ch3On&&s8j&&!over&&me){")
+rep("if(s8j)hit+=s8jPunch()}catch(e){}","if(s8j)hit+=s8jPunch();if(s8k)hit+=s8kPunch()}catch(e){}")
+rep("{id:'all_game',","{id:'s8_10',name:'🌅 Amanecer',desc:'Acabaste con la sangre negra para siempre. Fin de la Temporada 8.',hint:'Termina el capítulo 10 de la Temporada 8.'},{id:'s8_10a',name:'🤝 Lo perdonaste',desc:'Perdonaste a Kiko y peleó a tu lado.',hint:'Capítulo 10 de la Temporada 8: perdona a Kiko.'},{id:'s8_10b',name:'💀 Sin perdón',desc:'Acabaste con Kiko en la presa.',hint:'Capítulo 10 de la Temporada 8: no lo perdones.'},{id:'all_game',")
+rep("chapPick===71?gameS8j():","chapPick===72?gameS8k():chapPick===71?gameS8j():")
+rep("chapPick===71?'🐒 TEMPORADA 8 · Cap 9: El origen':","chapPick===72?'🐒 TEMPORADA 8 · Cap 10: Amanecer (final)':chapPick===71?'🐒 TEMPORADA 8 · Cap 9: El origen':")
+rep("%71+1","%72+1")
+rep("'🐒 EL ÚLTIMO MONO · Capítulo 9: El origen']","'🐒 EL ÚLTIMO MONO · Capítulo 9: El origen','🐒 EL ÚLTIMO MONO · Capítulo 10: Amanecer']")
+rep("63,64,65,66,67,68,69,70,71].includes","63,64,65,66,67,68,69,70,71,72].includes")
+rep("[63,64,65,66,67,68,69,70,71]]","[63,64,65,66,67,68,69,70,71,72]]")
+open(p,'w').write(h)
+open('/home/claude/game2.js','w').write(re.findall(r'<script>(.*?)</script>',h,re.S)[0])
