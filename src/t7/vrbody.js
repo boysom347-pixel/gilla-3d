@@ -3,7 +3,7 @@ function vrbMat(c){try{if(typeof FM==='function')return FM(c)}catch(e){}return n
 function vrbLink(m,a,b){const d=new THREE.Vector3().subVectors(b,a),L=d.length()||1e-6;m.position.copy(a).addScaledVector(d,.5);m.scale.set(1,L,1);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.multiplyScalar(1/L))}
 const VR_SOCKS=[['','Sin medias'],['blanco','Blancas'],['negro','Negras'],['rosa','Rosas'],['rayas','Rayadas']];
 function vrbSockMat(t){if(t==='rayas'){try{const c=document.createElement('canvas');c.width=16;c.height=64;const x=c.getContext('2d');for(let i=0;i<8;i++){x.fillStyle=i%2?'#ffffff':'#ff7eb6';x.fillRect(0,i*8,16,8)}const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(1,2);return new THREE.MeshStandardMaterial({map:tx,roughness:.85})}catch(e){}return new THREE.MeshStandardMaterial({color:'#ff9fc8',roughness:.85})}return new THREE.MeshStandardMaterial({color:t==='negro'?'#1e1e22':t==='rosa'?'#ff8fc0':'#f4f4f6',roughness:.85})}
-function mkVRBody(col,sock){col=col||'#52b43a';sock=sock||'';const g=new THREE.Group();const F=vrbMat(col),GF=vrbMat('#c6c9cf'),DK=new THREE.MeshStandardMaterial({color:'#2e2a28',roughness:.8});
+function mkVRBody(col,sock,opt){col=col||'#52b43a';sock=sock||'';opt=opt||{};const SER=!!opt.serious;const g=new THREE.Group();const F=vrbMat(col),GF=vrbMat('#c6c9cf'),DK=new THREE.MeshStandardMaterial({color:'#2e2a28',roughness:.8});
 const S=(r,m,x,y,z,sx,sy,sz,p)=>{const q=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),m);q.position.set(x,y,z);q.scale.set(sx||1,sy||1,sz||1);(p||g).add(q);return q};
 const C=(r1,r2,m,p)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,1,14),m);(p||g).add(q);return q};
 const up=new THREE.Group();g.add(up);// parte de arriba (se baja si te agachas)
@@ -16,11 +16,17 @@ S(.22,F,0,.26,0,.9,1.25,1.15,tor);S(.25,F,.01,.48,0,.85,.75,1.3,tor);S(.21,GF,.1
 // cuello y cabeza tierna
 const neck=C(.07,.08,F,tor);vrbLink(neck,new THREE.Vector3(0,.55,0),new THREE.Vector3(.02,.68,0));
 const hd=new THREE.Group();hd.position.set(.03,.84,0);tor.add(hd);S(.2,F,0,0,0,1,1,1,hd);
-[-1,1].forEach(k=>{S(.1,GF,.13,.02,k*.065,.5,.78,.8,hd);S(.11,GF,-.01,.03,k*.205,.5,1,.34,hd);S(.06,new THREE.MeshStandardMaterial({color:'#8b8f96'}),.0,.03,k*.225,.35,.75,.22,hd);
+if(!SER){[-1,1].forEach(k=>{S(.1,GF,.13,.02,k*.065,.5,.78,.8,hd);S(.11,GF,-.01,.03,k*.205,.5,1,.34,hd);S(.06,new THREE.MeshStandardMaterial({color:'#8b8f96'}),.0,.03,k*.225,.35,.75,.22,hd);
  S(.058,new THREE.MeshBasicMaterial({color:'#f8f9fb'}),.19,.03,k*.085,.55,1.12,1,hd);S(.044,new THREE.MeshBasicMaterial({color:'#3a2414'}),.215,.025,k*.085,.5,1.08,1,hd);S(.026,new THREE.MeshBasicMaterial({color:'#050505'}),.232,.025,k*.085,.45,1.05,1,hd);
  S(.013,new THREE.MeshBasicMaterial({color:'#ffffff'}),.243,.045,k*.074,1,1,1,hd);S(.006,new THREE.MeshBasicMaterial({color:'#ffffff'}),.243,.008,k*.096,1,1,1,hd);S(.038,new THREE.MeshBasicMaterial({color:'#ff8fa8'}),.205,-.065,k*.135,.22,.6,1,hd);S(.01,DK,.235,-.035,k*.02,1,1,1,hd)});
 S(.12,GF,.13,-.05,0,.52,.6,1.05,hd);S(.075,GF,.19,-.07,0,.7,.62,1.15,hd);S(.1,F,.12,.1,0,.5,.3,1.45,hd);// cara, trompita, ceja
 [-1,1].forEach(k=>{const a=new THREE.Mesh(new THREE.TorusGeometry(.02,.0055,6,12,Math.PI),new THREE.MeshBasicMaterial({color:'#2c2c30'}));a.position.set(.25,-.075,k*.02);a.rotation.set(0,Math.PI/2,Math.PI);hd.add(a)});
+}else{[-1,1].forEach(k=>{S(.1,GF,.13,.02,k*.065,.5,.72,.8,hd);S(.11,GF,-.01,.03,k*.205,.5,1,.34,hd);S(.06,new THREE.MeshStandardMaterial({color:'#8b8f96'}),.0,.03,k*.225,.35,.75,.22,hd);
+ S(.036,new THREE.MeshBasicMaterial({color:'#e8e4da'}),.205,.02,k*.08,.5,.8,1,hd);S(.022,new THREE.MeshBasicMaterial({color:'#120a06'}),.226,.018,k*.08,.5,.9,1,hd);
+ const br=new THREE.Mesh(new THREE.BoxGeometry(.03,.022,.075),DK);br.position.set(.215,.07,k*.082);br.rotation.x=k*(opt.mean?.45:.25);hd.add(br);S(.01,DK,.235,-.035,k*.02,1,1,1,hd)});
+S(.12,GF,.13,-.05,0,.52,.6,1.05,hd);S(.085,GF,.19,-.07,0,.75,.62,1.2,hd);S(.11,F,.12,.11,0,.55,.32,1.5,hd);
+const mo=new THREE.Mesh(new THREE.BoxGeometry(.012,.01,.07),new THREE.MeshBasicMaterial({color:'#2c2c30'}));mo.position.set(.262,-.095,0);if(opt.mean)mo.rotation.x=.25;hd.add(mo);
+}
 // brazos (hombro → codo → mano) con manos de mono
 const arms=[-1,1].map(k=>{const u=C(.07,.06,F,up),f=C(.06,.05,F,up),el=S(.065,F,0,0,0,1,1,1,up);const hand=new THREE.Group();up.add(hand);S(.07,GF,0,0,0,1.1,.7,1,hand);
  for(let j=0;j<4;j++){const fg=new THREE.Mesh(new THREE.CylinderGeometry(.017,.014,.08,6),GF);fg.position.set(.07,-.02,(j-1.5)*.03);fg.rotation.z=-1.2;hand.add(fg)}const th=new THREE.Mesh(new THREE.CylinderGeometry(.018,.015,.06,6),GF);th.position.set(.03,-.01,-k*.06);th.rotation.x=k*.9;hand.add(th);return{u,f,el,hand,k}});
