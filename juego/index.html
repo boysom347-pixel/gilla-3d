@@ -9059,7 +9059,7 @@ showMenu('🐒 TEMPORADA 8 · CAPÍTULO 6','LO QUE SALIÓ DEL CHARCO\nToda la sa
 
 /* ---------- TEMPORADA 8 · capítulo 8: LO GIGANTE DEL NORTE (la presa y la Madre) ---------- */
 var TX16=46000,s8h=false,s8hGo=false,s8hG=null,s8hHid=[],s8hPh=0,s8hTeam=[],s8hTrail=[],s8hTrT=0,s8hBlobs=[],s8hMom=null,s8hSlam=null,s8hSlamT=0,s8hLampT=0,s8hL={},s8hPov0=true,s8hKiko7='',s8hDawn=0,s8hSun=null,s8hKikoTease=null,s8hFx=[];
-const S8H_R=[[0,67,-3.5,3.5],[66.5,71.5,-62,3.5],[62,76,-71,-61.5]];
+const S8H_R=[[0,68.5,-3.5,3.5],[66.5,71.5,-62,3.5],[62,76,-71,-61.5]];
 function s8hOK(x,z){const lx=x-TX16;if(typeof modFly!=='undefined'&&modFly)return lx>-5&&lx<120&&z>-80&&z<20;const m=.35;for(const r of S8H_R)if(lx>r[0]+m&&lx<r[1]-m&&z>r[2]+m&&z<r[3]-m)return true;return false}
 function s8hKikoEnd(){try{const v=localStorage.getItem('mm_kiko7');if(v)return v}catch(e){}try{if(got.includes('s8_7e'))return'gone'}catch(e){}return'friend'}
 /* ---------- 🖤 LA MADRE de la sangre negra ---------- */
@@ -9081,7 +9081,7 @@ const drops=[];for(let i=0;i<26;i++){const d=new THREE.Mesh(new THREE.CircleGeom
 // la presa: cortina de concreto, barandal y torre
 const CON=s8cMat('#8e8a80',{roughness:.9}),CON2=s8cMat('#6e6a62',{roughness:.9}),RAIL=s8cMat('#4a4e54',{metalness:.6});
 s8cBox(G,5,.4,66,CON,69,-.2,-29.5);s8cBox(G,9,16,66,CON2,67.5,-8.4,-29.5);
-for(let z=-61;z<3;z+=2){s8cBox(G,.08,1,.08,RAIL,66.7,.5,z);s8cBox(G,.08,1,.08,RAIL,71.3,.5,z)}s8cBox(G,.06,.06,64,RAIL,66.7,1,-29);s8cBox(G,.06,.06,64,RAIL,71.3,1,-29);
+for(let z=-61;z<3;z+=2){if(z<-4)s8cBox(G,.08,1,.08,RAIL,66.7,.5,z);s8cBox(G,.08,1,.08,RAIL,71.3,.5,z)}s8cBox(G,.06,.06,57,RAIL,66.7,1,-32.5);s8cBox(G,.06,.06,64,RAIL,71.3,1,-29);
 for(let i=0;i<8;i++){s8cBox(G,.3,.15,.3,s8cMat('#ffd060',{emissive:'#604010'}),69,.1,-55+i*7.5)}
 // la caseta al final, donde está el diario del Doctor
 const bt=new THREE.Group();bt.position.set(69,0,-66.5);G.add(bt);s8cBox(bt,13,.3,9,CON,0,-.15,0);s8cBox(bt,5,3,4,s8cMat('#a8a49a'),0,1.5,-2.2);s8cBox(bt,5.4,.25,4.4,s8cMat('#6a3a2a'),0,3.1,-2.2);s8cBox(bt,1,2,.1,s8cMat('#4a3020'),0,1,-.15);
