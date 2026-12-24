@@ -47,12 +47,19 @@ const knit=new THREE.Group();knit.position.set(-1,0,-2.6);IN.add(knit);s8cBox(kn
 const win=s8cBox(IN,.06,1,1.4,new THREE.MeshBasicMaterial({color:'#9ac0e8'}),3.95,1.7,1);const pic=s8cTex(64,80,(x,w,h)=>{x.fillStyle='#f4ecd8';x.fillRect(0,0,w,h);x.fillStyle='#7a6a5a';x.beginPath();x.arc(32,32,16,0,6.3);x.fill();x.fillStyle='#e8e4da';x.fillRect(18,52,28,20);x.fillStyle='#333';x.font='9px sans-serif';x.textAlign='center';x.fillText('ABUELO',32,76)});s8cBox(IN,.04,.9,.7,s8cMat('#fff',{map:pic}),-3.95,1.8,-1);
 sc.add(G);return{G,lamps,st,win,IN}}
 var s9aHomeDoor=null;
+/* ---------- 👊 pegarle a los bullies ---------- */
+function s9aPunch(){if(!s9a||!s9aGo||!me||s9aIn)return 0;let hit=0;const pw=(typeof vrPow!=='undefined'?vrPow:1);
+s9aBul.forEach(o=>{if(!o.B.g.visible||o.fled||Math.hypot(o.x-me.x,o.z-me.z)>2.3)return;hit++;o.hp=(o.hp===undefined?3:o.hp)-(pw>1.7?2:1);o.stun=T+.8;const dx=o.x-me.x,dz=o.z-me.z,l=Math.hypot(dx,dz)||1;for(let k=0;k<8;k++){const nx=o.x+dx/l*.22,nz=o.z+dz/l*.22;if(s9aOK(nx,nz)){o.x=nx;o.z=nz}}o.yaw=Math.atan2(-(me.z-o.z),me.x-o.x);o.hurt=T+.5;try{thud()}catch(e){}shake=.3;for(let k=0;k<6;k++)s8cSpark(o.x,1.4,o.z,'#ffe060');
+ if(o.hp>0){const L=['🐒 Bully: «¡AY! ¡Oye!»','🐒 Bully: «¡Me pegó el de las medias!»','🐒 Bully: «¡Eso no se vale!»'];s8cSay(L[(Math.random()*L.length)|0],1.8)}
+ else{o.fled=true;o.runE=T+5;const a=Math.atan2(dz,dx);o.tx=o.x+Math.cos(a)*18;o.tz=o.z+Math.sin(a)*18;const L=['🐒 Bully: «¡AAAH! ¡Se lo voy a decir al alcalde!» (y se fue corriendo)','🐒 Bully: «¡Ya, ya, me rindo!» (y se fue corriendo)','🐒 Bully: «¡Mamaaaá!» (y se fue corriendo)'];s8cSay(L[(Math.random()*L.length)|0],2.6);
+  const left=s9aBul.filter(q=>!q.fled).length;if(!left)setTimeout(()=>{if(s9a)s8cSay('😤 Ya nadie se burla de tus medias.',2.4)},2700)}});
+return hit}
 /* ---------- acción ---------- */
 function s9aActLabel(){if(!me)return'';
 if(s9aIn){if(s9aPh===0&&!s9aSockOn)return'🧦 Ponerte las medias que te tejió';if(s9aPh===0&&s9aSockOn&&s9aNear(s9aAbu,2.4))return'💬 Hablar con la abuela';if(s9aPh===0&&s9aSockOn)return'';if(s9aPh===4&&s9aNear(s9aAbu,2.4))return'🍞 Darle el pan a la abuela';if(s9aPh===6&&Math.hypot(me.x-(S9A_HOME[0]+3.6),me.z-(S9A_HOME[1]+1))<1.8)return'👂 Asomarte por la ventana';if(s9aPh===1&&Math.hypot(me.x-S9A_HOME[0],me.z-(S9A_HOME[1]+3.4))<1.5)return'🚪 Salir';return''}
 if(s9aPh===4&&s9aHomeDoor&&Math.hypot(me.x-s9aHomeDoor[0],me.z-s9aHomeDoor[1])<1.8)return'🚪 Entrar a tu casa';
 if(s9aPh===1&&s9aVen&&s9aNear(s9aVen,2.6))return'🍞 Comprar pan';
-const b=s9aBul.find(q=>s9aNear(q,2.2));if(b&&s9aPh>=1&&s9aPh<=4)return'💬 «Déjenme en paz»';return''}
+const b=s9aBul.find(q=>!q.fled&&s9aNear(q,2.2));if(b&&s9aPh>=1&&s9aPh<=4)return'💬 «Déjenme en paz»';return''}
 function s9aNear(o,r){return o&&Math.hypot(me.x-o.x,me.z-o.z)<(r||2.4)}
 function s9aAct(){const lb=s9aActLabel();if(!lb)return;
 if(lb.startsWith('🧦')){s9aSockOn=true;s9aRebuildMe();tone(800,1200,.2,'sine',.05);s8cSay('🧦 Te pusiste las medias que te tejió tu abuela. ¡Calientitas!',2.6);return}
@@ -75,9 +82,9 @@ if(s9aMe){s9aMe.B.g.visible=!(typeof vrOn!=='undefined'&&vrOn&&vrMode==='legs');
 // gente de la ciudad
 s9aNpc.forEach(o=>{if(!s9aGo||n>.6){o.B.g.visible=n<.6;s9aPose(o,dt);return}if(T>o.wait){if(s9aWalkTo(o,o.tx,o.tz,dt)){o.wait=T+1+Math.random()*4;const a=Math.random()*6.283,r=6+Math.random()*18;o.tx=TX18+Math.cos(a)*r;o.tz=Math.sin(a)*r}}s9aPose(o,dt)});
 // bullies: te siguen y se burlan
-s9aBul.forEach((o,i)=>{if(!o.B.g.visible){return}const d=Math.hypot(me.x-o.x,me.z-o.z);if(s9aGo&&!s9aIn&&s9aPh>=1&&s9aPh<=4&&d<12&&d>2.2){s9aWalkTo(o,me.x-Math.cos(i*2.1)*2,me.z-Math.sin(i*2.1)*2,dt,me&&d>6?3.6:2.4)}else if(!s9aIn&&d<12)o.yaw=Math.atan2(-(me.z-o.z),me.x-o.x);
+s9aBul.forEach((o,i)=>{if(!o.B.g.visible){return}const d=Math.hypot(me.x-o.x,me.z-o.z);if(o.stun&&T<o.stun){if(o.B.hd)o.B.hd.rotation.z=Math.sin(T*25)*.25;s9aPose(o,dt);return}if(o.fled){if(T<o.runE)s9aWalkTo(o,o.tx,o.tz,dt,4.5);else if(d<5){const a=Math.atan2(o.z-me.z,o.x-me.x);s9aWalkTo(o,o.x+Math.cos(a)*3,o.z+Math.sin(a)*3,dt,3)}if(o.B.hd)o.B.hd.rotation.z=0;s9aPose(o,dt);return}if(s9aGo&&!s9aIn&&s9aPh>=1&&s9aPh<=4&&d<12&&d>2.2){s9aWalkTo(o,me.x-Math.cos(i*2.1)*2,me.z-Math.sin(i*2.1)*2,dt,me&&d>6?3.6:2.4)}else if(!s9aIn&&d<12)o.yaw=Math.atan2(-(me.z-o.z),me.x-o.x);
  if(o.mock&&T<o.mock&&o.B.hd)o.B.hd.rotation.z=Math.sin(T*18)*.12;else if(o.B.hd)o.B.hd.rotation.z=0;s9aPose(o,dt)});
-if(s9aGo&&!s9aIn&&s9aPh>=1&&s9aPh<=4&&s9aSockOn&&T>s9aTease&&s9aBul.some(o=>o.B.g.visible&&Math.hypot(me.x-o.x,me.z-o.z)<4)){s9aTease=T+7+Math.random()*4;const L=['🐒 Bully: «¡Miren! ¡El de las MEDIAS!» jajaja','🐒 Bully: «¿Te las tejió tu abuelita? ¡Qué tierno!» jajaja','🐒 Bully: «¿Vas a una fiesta de pijamas o qué?»','🐒 Bully: «Oye, se te ven las medias desde la otra calle.» jajaja','🐒 Bully: «Medias de colores… ¡con razón nadie te junta!»'];s8cSay(L[(Math.random()*L.length)|0],3);s9aBul.forEach(q=>{q.mock=T+2.4});try{noise(.25,.06,2600)}catch(e){}}
+if(s9aGo&&!s9aIn&&s9aPh>=1&&s9aPh<=4&&s9aSockOn&&T>s9aTease&&s9aBul.some(o=>o.B.g.visible&&!o.fled&&Math.hypot(me.x-o.x,me.z-o.z)<4)){s9aTease=T+7+Math.random()*4;const L=['🐒 Bully: «¡Miren! ¡El de las MEDIAS!» jajaja','🐒 Bully: «¿Te las tejió tu abuelita? ¡Qué tierno!» jajaja','🐒 Bully: «¿Vas a una fiesta de pijamas o qué?»','🐒 Bully: «Oye, se te ven las medias desde la otra calle.» jajaja','🐒 Bully: «Medias de colores… ¡con razón nadie te junta!»'];s8cSay(L[(Math.random()*L.length)|0],3);s9aBul.forEach(q=>{if(!q.fled)q.mock=T+2.4});try{noise(.25,.06,2600)}catch(e){}}
 [s9aAbu,s9aVen,s9aAlc].forEach(o=>{if(o&&o.B.g.visible)s9aPose(o,dt)});if(s9aAlc&&s9aAlc.B.g.visible)s9aAlc.B.g.position.y=s9aAlc.fy||0;
 if(s9aEyes&&s9aEyes.visible){s9aEyes.position.y=-.02+Math.sin(T*2)*.01;s9aEyes.children.forEach(e=>e.scale.y=Math.sin(T*1.3)>.9?.05:.4)}
 if(!s9aGo||cineCam||over)return;
